@@ -1,51 +1,46 @@
 <template>
-	<div class="newsroom-article-page">
-		<!-- Top Reading Progress Indicator -->
-		<div class="reading-progress-track">
+	<div class="md-article-page">
+		<!-- M3 Linear Reading Progress Indicator -->
+		<div class="reading-progress-track" role="progressbar" :aria-valuenow="Math.round(scrollProgress)" aria-valuemin="0" aria-valuemax="100">
 			<div class="reading-progress-bar" :style="{ width: scrollProgress + '%' }"></div>
 		</div>
 
 		<div class="article-reader-container">
 			<!-- Top Breadcrumb Navigation -->
 			<div class="article-top-nav">
-				<router-link to="/archive" class="apple-back-pill">
-					<svg width="14" height="14" viewBox="0 0 16 16" fill="none">
-						<path d="M10 12.5L5.5 8 10 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-					</svg>
-					全部文章
+				<router-link to="/archive" class="md-btn md-btn--tonal back-btn">
+					<span class="md-icon sm" aria-hidden="true">arrow_back</span>
+					<span>全部文章</span>
 				</router-link>
-				<span class="article-id-pill">{{ articleId }}</span>
+				<span class="md-assist-chip article-id-chip">{{ articleId }}</span>
 			</div>
 
 			<!-- Article Header -->
 			<header class="article-header">
 				<div class="header-meta-row">
-					<span class="category-badge">{{ articleCategory }}</span>
-					<span class="meta-dot">·</span>
-					<span class="article-date">{{ articleDate }}</span>
-					<span v-if="ai_gen" class="ai-badge">AI 辅助内容</span>
+					<span class="md-assist-chip primary">{{ articleCategory }}</span>
+					<span class="md-assist-chip">{{ articleDate }}</span>
+					<span v-if="ai_gen" class="md-assist-chip tertiary">AI 辅助内容</span>
 				</div>
 
-				<h1 class="article-main-title">{{ articleTitle }}</h1>
+				<h1 class="article-main-title md-display-small">{{ articleTitle }}</h1>
 
-				<div class="article-stats-bar">
+				<div class="article-stats-bar md-body-small">
 					<div class="stats-left">
 						<span class="author-label">作者: <strong>Glowingstone</strong></span>
 						<span class="meta-dot">·</span>
-						<span class="word-metric">{{ wordCount }} 字</span>
+						<span>{{ wordCount }} 字</span>
 						<span class="meta-dot">·</span>
-						<span class="reading-time">约 {{ Math.max(1, Math.ceil(wordCount / 400)) }} 分钟阅读</span>
+						<span>约 {{ Math.max(1, Math.ceil(wordCount / 400)) }} 分钟阅读</span>
 					</div>
 
 					<a
-						class="github-feedback-link"
+						class="md-btn md-btn--text feedback-btn"
 						href="https://github.com/glowingstone124/glowingstone-vue/issues/new"
 						target="_blank"
 						rel="noopener"
 					>
-						<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
-							<path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
-						</svg>
+						<span class="md-icon sm" aria-hidden="true">forum</span>
 						在 GitHub 提交讨论
 					</a>
 				</div>
@@ -58,16 +53,18 @@
 
 			<!-- Markdown Content Body -->
 			<main class="article-content-body">
-				<div class="apple-markdown" v-html="output"></div>
+				<div class="md-markdown" v-html="output"></div>
 			</main>
 
 			<!-- Reader Footer Navigation -->
 			<footer class="article-reader-footer">
-				<router-link to="/archive" class="apple-btn-pill">
-					&larr; 返回所有文章
+				<router-link to="/archive" class="md-btn md-btn--tonal">
+					<span class="md-icon sm" aria-hidden="true">arrow_back</span>
+					<span>返回所有文章</span>
 				</router-link>
-				<button class="apple-btn-pill primary" @click="scrollToTop">
-					回到顶部 &uarr;
+				<button type="button" class="md-btn md-btn--filled" @click="scrollToTop">
+					<span class="md-icon sm" aria-hidden="true">arrow_upward</span>
+					<span>回到顶部</span>
 				</button>
 			</footer>
 		</div>
@@ -82,13 +79,13 @@ import { useRoute } from 'vue-router';
 import { marked } from 'marked';
 import hljs from 'highlight.js';
 import matter from 'gray-matter';
-import 'highlight.js/styles/github.css';
+import 'highlight.js/styles/github-dark.css';
 import 'katex/dist/katex.min.css';
 import katex from 'katex';
 import VisitCounter from "@/components/VisitCounter.vue";
 
 export default {
-	name: 'Article',
+	name: 'ArticleReader',
 	components: { VisitCounter },
 	setup() {
 		const route = useRoute();
@@ -96,7 +93,7 @@ export default {
 		const output = ref('');
 		const ai_gen = ref(false);
 		const articleTitle = ref('');
-		const articleCategory = ref('UPDATE');
+		const articleCategory = ref('技术');
 		const articleDate = ref('October 2026');
 		const coverImage = ref(null);
 		const wordCount = ref(0);
@@ -116,19 +113,13 @@ export default {
 		const setupMarkdownRenderer = () => {
 			const renderer = new marked.Renderer();
 
-			// Apple-style macOS Code Block with Traffic Light Dots
 			renderer.code = function({ text, lang }) {
 				const validLang = hljs.getLanguage(lang) ? lang : 'plaintext';
 				const highlighted = hljs.highlight(text, { language: validLang }).value;
 				return `
-					<div class="macos-code-window">
-						<div class="macos-window-header">
-							<div class="window-controls">
-								<span class="control-dot close"></span>
-								<span class="control-dot minimize"></span>
-								<span class="control-dot zoom"></span>
-							</div>
-							<span class="window-lang-tag">${validLang}</span>
+					<div class="md-code-block">
+						<div class="md-code-header">
+							<span class="md-code-lang">${validLang}</span>
 						</div>
 						<pre class="hljs"><code class="language-${validLang}">${highlighted}</code></pre>
 					</div>
@@ -136,7 +127,7 @@ export default {
 			};
 
 			renderer.image = function({ href, title, text }) {
-				return `<div class="apple-image-wrapper"><img src="${href}" alt="${text || ''}" title="${title || ''}" class="apple-post-img" /><span class="img-caption">${text || ''}</span></div>`;
+				return `<div class="md-image-figure"><img src="${href}" alt="${text || ''}" title="${title || ''}" class="md-post-img" /><span class="md-img-caption">${text || ''}</span></div>`;
 			};
 
 			marked.setOptions({
@@ -148,7 +139,7 @@ export default {
 
 		const renderMathFormulas = () => {
 			nextTick(() => {
-				const container = document.querySelector('.apple-markdown');
+				const container = document.querySelector('.md-markdown');
 				if (!container) return;
 
 				const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
@@ -165,7 +156,6 @@ export default {
 					const text = node.nodeValue;
 					if (!text) continue;
 
-					// Display math $$...$$
 					if (text.includes('$$')) {
 						const parts = text.split('$$');
 						if (parts.length >= 3) {
@@ -190,7 +180,6 @@ export default {
 						}
 					}
 
-					// Inline math $...$
 					if (text.includes('$')) {
 						const regex = /\$([^$\n]+)\$/g;
 						if (regex.test(text)) {
@@ -235,18 +224,18 @@ export default {
 				articleDate.value = parsed.data.date || 'October 2026';
 
 				switch (parsed.data.category) {
-					case 0: articleCategory.value = 'TECH'; break;
-					case 1: articleCategory.value = 'STORIES'; break;
-					case 2: articleCategory.value = 'PRESS RELEASE'; break;
-					case 3: articleCategory.value = 'CREATIVE'; break;
-					default: articleCategory.value = 'UPDATE';
+					case 0: articleCategory.value = '技术'; break;
+					case 1: articleCategory.value = '闲聊'; break;
+					case 2: articleCategory.value = '时事'; break;
+					case 3: articleCategory.value = '文章/小说'; break;
+					default: articleCategory.value = '技术';
 				}
 
 				const rawContent = parsed.content;
 				wordCount.value = rawContent.replace(/[\s\p{P}]/gu, '').length;
 
 				output.value = marked(rawContent);
-				document.title = `${articleTitle.value} · Glowstone Newsroom`;
+				document.title = `${articleTitle.value} · Glowingstone`;
 
 				renderMathFormulas();
 			} catch (err) {
@@ -293,123 +282,76 @@ export default {
 </script>
 
 <style scoped>
-.newsroom-article-page {
+.md-article-page {
 	width: 100%;
-	padding: 24px 0 80px;
+	padding: 12px 0 40px;
 }
 
-/* Reading Progress Bar */
+/* M3 Linear Reading Progress Indicator */
 .reading-progress-track {
 	position: fixed;
-	top: 108px;
-	left: 0;
-	width: 100%;
-	height: 3px;
-	background: transparent;
+	top: 0;
+	left: var(--md-rail-width, 88px);
+	right: 0;
+	height: 4px;
+	background-color: var(--md-sys-color-secondary-container);
 	z-index: 999;
 }
 
 .reading-progress-bar {
 	height: 100%;
-	background: #0071e3;
-	transition: width 0.1s ease-out;
+	background-color: var(--md-sys-color-primary);
+	transition: width 100ms ease-out;
 }
 
 .article-reader-container {
 	max-width: 860px;
 	margin: 0 auto;
 	padding: 0 24px;
-	box-sizing: border-box;
 }
 
-/* Top Nav */
 .article-top-nav {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	margin-bottom: 32px;
+	gap: 12px;
+	margin-bottom: 24px;
+	flex-wrap: wrap;
 }
 
-.apple-back-pill {
-	display: inline-flex;
-	align-items: center;
-	gap: 6px;
-	font-size: 14px;
-	color: #0071e3;
-	font-weight: 500;
-	padding: 6px 14px;
-	border-radius: 980px;
-	background: #f5f5f7;
-	transition: background-color 0.18s ease;
+.back-btn {
+	height: 36px;
+	padding: 0 18px;
 }
 
-.apple-back-pill:hover {
-	background: #e8e8ed;
+.article-id-chip {
+	font-family: var(--md-font-mono);
 }
 
-.article-id-pill {
-	font-size: 12px;
-	color: #86868b;
-	padding: 4px 12px;
-	background: #f5f5f7;
-	border-radius: 980px;
-}
-
-/* Header */
 .article-header {
-	margin-bottom: 48px;
+	margin-bottom: 36px;
 }
 
 .header-meta-row {
 	display: flex;
 	align-items: center;
+	flex-wrap: wrap;
 	gap: 8px;
 	margin-bottom: 16px;
 }
 
-.category-badge {
-	font-size: 12px;
-	font-weight: 700;
-	letter-spacing: 0.06em;
-	color: #86868b;
-	text-transform: uppercase;
-}
-
-.article-date {
-	font-size: 13px;
-	color: #86868b;
-}
-
-.meta-dot {
-	color: #d2d2d7;
-}
-
-.ai-badge {
-	font-size: 11px;
-	font-weight: 600;
-	color: #0071e3;
-	background: #e8f2fd;
-	padding: 2px 8px;
-	border-radius: 980px;
-}
-
 .article-main-title {
-	font-size: 42px;
-	font-weight: 700;
-	line-height: 1.15;
-	color: #1d1d1f;
-	margin: 0 0 24px;
-	letter-spacing: -0.025em;
+	color: var(--md-sys-color-on-surface);
+	margin: 0 0 20px;
 }
 
 .article-stats-bar {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	padding-bottom: 24px;
-	border-bottom: 1px solid var(--apple-border, #e5e5ea);
-	font-size: 13px;
-	color: #86868b;
+	padding-bottom: 20px;
+	border-bottom: 1px solid var(--md-sys-color-outline-variant);
+	color: var(--md-sys-color-on-surface-variant);
 	flex-wrap: wrap;
 	gap: 12px;
 }
@@ -418,225 +360,215 @@ export default {
 	display: flex;
 	align-items: center;
 	gap: 8px;
+	flex-wrap: wrap;
 }
 
 .author-label strong {
-	color: #1d1d1f;
+	color: var(--md-sys-color-on-surface);
 }
 
-.github-feedback-link {
-	display: inline-flex;
-	align-items: center;
-	gap: 6px;
-	color: #86868b;
-	font-size: 13px;
-	transition: color 0.15s ease;
+.meta-dot {
+	opacity: 0.6;
 }
 
-.github-feedback-link:hover {
-	color: #0071e3;
+.feedback-btn {
+	height: 36px;
 }
 
-/* Cover Banner */
 .article-cover-banner {
-	margin-top: 32px;
-	border-radius: var(--apple-radius-card, 24px);
+	margin-top: 28px;
+	border-radius: var(--md-shape-card, 24px);
 	overflow: hidden;
-	box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+	box-shadow: var(--md-elevation-2);
 }
 
 .cover-banner-img {
 	width: 100%;
-	max-height: 500px;
+	max-height: 480px;
 	object-fit: cover;
 	display: block;
 }
 
-/* Content Body */
 .article-content-body {
-	margin-bottom: 64px;
+	margin-bottom: 48px;
 }
 
-/* Apple Typography for Markdown */
-:deep(.apple-markdown) {
-	font-size: 17px;
+/* Material 3 Markdown Typography */
+:deep(.md-markdown) {
+	font-size: 16px;
 	line-height: 1.8;
-	color: #1d1d1f;
+	color: var(--md-sys-color-on-surface);
 }
 
-:deep(.apple-markdown p) {
-	margin: 0 0 24px;
-	color: #333336;
+:deep(.md-markdown p) {
+	margin: 0 0 20px;
+	color: var(--md-sys-color-on-surface);
 }
 
-:deep(.apple-markdown h2) {
-	font-size: 28px;
-	font-weight: 700;
-	color: #1d1d1f;
-	margin: 48px 0 20px;
-	letter-spacing: -0.015em;
+:deep(.md-markdown h2) {
+	font-size: 26px;
+	line-height: 34px;
+	font-weight: 500;
+	color: var(--md-sys-color-on-surface);
+	margin: 40px 0 16px;
 }
 
-:deep(.apple-markdown h3) {
-	font-size: 22px;
-	font-weight: 600;
-	color: #1d1d1f;
-	margin: 36px 0 16px;
+:deep(.md-markdown h3) {
+	font-size: 20px;
+	line-height: 28px;
+	font-weight: 500;
+	color: var(--md-sys-color-on-surface);
+	margin: 32px 0 14px;
 }
 
-:deep(.apple-markdown blockquote) {
-	margin: 28px 0;
-	padding: 18px 24px;
-	background: #f5f5f7;
-	border-left: 4px solid #0071e3;
-	border-radius: 0 16px 16px 0;
-	color: #515154;
-	font-style: normal;
+:deep(.md-markdown a) {
+	color: var(--md-sys-color-primary);
+	text-decoration: underline;
 }
 
-:deep(.apple-markdown blockquote p) {
+:deep(.md-markdown blockquote) {
+	margin: 24px 0;
+	padding: 16px 20px;
+	background-color: var(--md-sys-color-surface-container);
+	border-left: 4px solid var(--md-sys-color-primary);
+	border-radius: 0 var(--md-shape-lg, 16px) var(--md-shape-lg, 16px) 0;
+	color: var(--md-sys-color-on-surface-variant);
+}
+
+:deep(.md-markdown blockquote p) {
 	margin: 0;
+	color: var(--md-sys-color-on-surface-variant);
 }
 
-:deep(.apple-markdown ul),
-:deep(.apple-markdown ol) {
-	margin: 0 0 24px;
-	padding-left: 28px;
+:deep(.md-markdown ul),
+:deep(.md-markdown ol) {
+	margin: 0 0 20px;
+	padding-left: 24px;
 }
 
-:deep(.apple-markdown li) {
+:deep(.md-markdown li) {
 	margin-bottom: 8px;
-	color: #333336;
+	color: var(--md-sys-color-on-surface);
 }
 
-:deep(.apple-markdown table) {
+:deep(.md-markdown table) {
 	width: 100%;
 	border-collapse: collapse;
-	margin: 32px 0;
-	border-radius: 12px;
+	margin: 28px 0;
+	border-radius: var(--md-shape-lg, 16px);
 	overflow: hidden;
-	border: 1px solid #e5e5ea;
+	background-color: var(--md-sys-color-surface-container-low);
 }
 
-:deep(.apple-markdown th),
-:deep(.apple-markdown td) {
-	padding: 12px 18px;
+:deep(.md-markdown th),
+:deep(.md-markdown td) {
+	padding: 12px 16px;
 	text-align: left;
-	border-bottom: 1px solid #e5e5ea;
-	font-size: 15px;
+	border-bottom: 1px solid var(--md-sys-color-outline-variant);
+	font-size: 14px;
 }
 
-:deep(.apple-markdown th) {
-	background: #f5f5f7;
+:deep(.md-markdown th) {
+	background-color: var(--md-sys-color-surface-container);
 	font-weight: 600;
-	color: #1d1d1f;
+	color: var(--md-sys-color-on-surface);
 }
 
-:deep(.apple-markdown tr:last-child td) {
+:deep(.md-markdown tr:last-child td) {
 	border-bottom: none;
 }
 
-/* macOS Terminal Window Code Blocks */
-:deep(.macos-code-window) {
-	margin: 32px 0;
-	background: #1e1e1e;
-	border-radius: 14px;
+/* M3 Code Blocks */
+:deep(.md-code-block) {
+	margin: 28px 0;
+	background-color: #1e1f22;
+	border-radius: var(--md-shape-lg, 16px);
 	overflow: hidden;
-	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+	box-shadow: var(--md-elevation-1);
 }
 
-:deep(.macos-window-header) {
+:deep(.md-code-header) {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	padding: 10px 16px;
-	background: #2d2d2d;
-	border-bottom: 1px solid #3d3d3d;
+	padding: 8px 16px;
+	background-color: #2b2d30;
 }
 
-:deep(.window-controls) {
-	display: flex;
-	gap: 7px;
-}
-
-:deep(.control-dot) {
-	width: 11px;
-	height: 11px;
-	border-radius: 50%;
-	display: inline-block;
-}
-
-:deep(.control-dot.close) { background: #ff5f56; }
-:deep(.control-dot.minimize) { background: #ffbd2e; }
-:deep(.control-dot.zoom) { background: #27c93f; }
-
-:deep(.window-lang-tag) {
-	font-size: 11px;
-	color: #999999;
+:deep(.md-code-lang) {
+	font-size: 12px;
+	line-height: 16px;
+	font-weight: 500;
+	letter-spacing: 0.5px;
+	color: #c4c6d0;
 	text-transform: uppercase;
-	font-family: var(--apple-font-mono, monospace);
+	font-family: var(--md-font-mono);
 }
 
-:deep(.macos-code-window pre) {
+:deep(.md-code-block pre) {
 	margin: 0;
-	padding: 18px 20px;
+	padding: 16px 20px;
 	overflow-x: auto;
-	background: #1e1e1e !important;
+	background-color: #1e1f22 !important;
 }
 
-:deep(.macos-code-window code) {
-	font-family: var(--apple-font-mono, monospace);
+:deep(.md-code-block code) {
+	font-family: var(--md-font-mono);
 	font-size: 14px;
 	line-height: 1.6;
-	color: #d4d4d4;
 }
 
 /* Inline Code */
-:deep(.apple-markdown :not(pre) > code) {
-	padding: 3px 6px;
-	background: #f5f5f7;
-	border: 1px solid #e5e5ea;
-	border-radius: 6px;
-	font-family: var(--apple-font-mono, monospace);
+:deep(.md-markdown :not(pre) > code) {
+	padding: 2px 6px;
+	background-color: var(--md-sys-color-surface-container-high);
+	border-radius: var(--md-shape-xs, 4px);
+	font-family: var(--md-font-mono);
 	font-size: 14px;
-	color: #eb5757;
+	color: var(--md-sys-color-tertiary);
 }
 
 /* Images in Markdown */
-:deep(.apple-image-wrapper) {
-	margin: 32px 0;
+:deep(.md-image-figure) {
+	margin: 28px 0;
 	text-align: center;
 }
 
-:deep(.apple-post-img) {
+:deep(.md-post-img) {
 	max-width: 100%;
-	border-radius: 16px;
-	box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+	border-radius: var(--md-shape-lg, 16px);
+	box-shadow: var(--md-elevation-1);
 	display: inline-block;
 }
 
-:deep(.img-caption) {
+:deep(.md-img-caption) {
 	display: block;
-	margin-top: 10px;
-	font-size: 13px;
-	color: #86868b;
+	margin-top: 8px;
+	font-size: 12px;
+	color: var(--md-sys-color-on-surface-variant);
 }
 
-/* Footer Navigation */
 .article-reader-footer {
 	display: flex;
 	justify-content: space-between;
 	align-items: center;
-	padding-top: 32px;
-	border-top: 1px solid var(--apple-border, #e5e5ea);
+	padding-top: 28px;
+	border-top: 1px solid var(--md-sys-color-outline-variant);
+	gap: 12px;
+	flex-wrap: wrap;
+}
+
+@media screen and (max-width: 959px) {
+	.reading-progress-track {
+		top: var(--md-topbar-height, 64px);
+		left: 0;
+	}
 }
 
 @media screen and (max-width: 768px) {
 	.article-main-title {
-		font-size: 30px;
-	}
-	:deep(.apple-markdown) {
-		font-size: 16px;
+		font-size: 28px;
+		line-height: 36px;
 	}
 }
 </style>

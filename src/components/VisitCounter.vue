@@ -35,9 +35,9 @@ onMounted(() => {
 
 <template>
 	<div class="counter-wrap">
-		<span class="counter-pill">
-			<span class="live-dot"></span>
-			累计浏览人次: {{ visitCount || '...' }}
+		<span class="md-assist-chip counter-chip">
+			<span class="live-dot" aria-hidden="true"></span>
+			<span>累计浏览人次: {{ visitCount || '...' }}</span>
 		</span>
 	</div>
 </template>
@@ -45,24 +45,20 @@ onMounted(() => {
 <style scoped>
 .counter-wrap {
 	text-align: center;
-	padding: 32px 0 16px;
+	padding: 24px 0 8px;
 }
 
-.counter-pill {
-	display: inline-flex;
-	align-items: center;
-	gap: 8px;
-	font-size: 12px;
-	color: #86868b;
-	background: #f5f5f7;
-	padding: 4px 14px;
-	border-radius: 980px;
+.counter-chip {
+	background-color: var(--md-sys-color-surface-container-high);
+	color: var(--md-sys-color-on-surface-variant);
+	border: none;
+	border-radius: var(--md-shape-full);
 }
 
 .live-dot {
-	width: 6px;
-	height: 6px;
+	width: 7px;
+	height: 7px;
 	border-radius: 50%;
-	background: #34c759;
+	background-color: var(--md-sys-color-primary);
 }
 </style>

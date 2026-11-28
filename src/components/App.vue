@@ -1,16 +1,44 @@
 <template>
-	<div class="newsroom-home">
-		<div class="newsroom-container">
+	<div class="md-home">
+		<div class="home-container">
+			<!-- 0. MATERIAL 3 EXPRESSIVE HERO BANNER -->
+			<section class="home-section">
+				<div class="welcome-banner md-card-primary">
+					<svg class="welcome-motif" viewBox="0 0 400 300" aria-hidden="true">
+						<circle cx="310" cy="60" r="110" fill="currentColor" opacity="0.08" />
+						<circle cx="350" cy="210" r="90" fill="currentColor" opacity="0.06" />
+						<circle cx="220" cy="240" r="56" fill="currentColor" opacity="0.05" />
+					</svg>
+					<div class="welcome-content">
+						<h1 class="md-display-small welcome-title">Glowingstone</h1>
+						<p class="md-body-large welcome-bio">
+							JVM 虚拟机、系统级程序设计与开源探索。
+						</p>
+						<div class="welcome-actions">
+							<router-link to="/archive" class="md-btn md-btn--filled">
+								<span class="md-icon sm" aria-hidden="true">article</span>
+								<span>阅读文章</span>
+							</router-link>
+							<router-link to="/projects" class="md-btn md-btn--tonal">
+								<span class="md-icon sm" aria-hidden="true">code</span>
+								<span>开源项目</span>
+							</router-link>
+						</div>
+					</div>
+				</div>
+			</section>
 
-			<!-- 1. HERO SECTION: "Latest News" (Image 1) -->
-			<section v-if="heroArticle" class="newsroom-section latest-news-section">
-				<div class="section-title-row">
-					<h2 class="newsroom-section-heading">Latest News</h2>
+			<!-- 1. HERO ARTICLE: 最新文章 -->
+			<section v-if="heroArticle" class="home-section">
+				<div class="section-header">
+					<h2 class="md-headline-medium section-heading">最新文章</h2>
 				</div>
 
-				<div class="hero-split-card" @click="goToArticle(heroArticle.id)">
-					<!-- Hero Image (Left) -->
-					<div class="hero-card-media">
+				<article
+					class="hero-card md-card-interactive md-state-layer"
+					@click="goToArticle(heroArticle.id)"
+				>
+					<div class="hero-media">
 						<img
 							v-if="heroArticle.imagePath && heroArticle.imagePath !== 'none'"
 							:src="heroArticle.imagePath"
@@ -18,100 +46,138 @@
 							class="hero-img"
 						/>
 						<div v-else class="hero-img-fallback">
-							<span class="fallback-badge">{{ heroArticle.category }}</span>
+							<span class="md-assist-chip">{{ heroArticle.category }}</span>
 						</div>
 					</div>
 
-					<!-- Hero Info (Right) -->
-					<div class="hero-card-content">
-						<div class="hero-badge-tag">
-							{{ getBadgeName(heroArticle.category, 'UPDATE') }}
+					<div class="hero-content">
+						<div class="hero-meta-row">
+							<span class="md-assist-chip primary">{{ getBadgeName(heroArticle.category) }}</span>
+							<span class="md-label-medium hero-date">{{ heroArticle.date }}</span>
 						</div>
-						<h1 class="hero-title">{{ heroArticle.title }}</h1>
-						<p class="hero-excerpt">{{ heroArticle.abstract }}</p>
-						<div class="hero-date">{{ heroArticle.date }}</div>
-					</div>
-				</div>
-			</section>
-
-			<!-- 2. 3-COLUMN CARD GRID: Visual Feature Cards (Image 2) -->
-			<section v-if="gridArticles.length > 0" class="newsroom-section feature-grid-section">
-				<div class="feature-cards-grid">
-					<div
-						v-for="(article, idx) in gridArticles"
-						:key="article.id"
-						class="feature-visual-card"
-						:style="getCardBgStyle(article)"
-						@click="goToArticle(article.id)"
-					>
-						<div class="card-gradient-overlay"></div>
-						<div class="card-bottom-info">
-							<span
-								class="feature-pill-badge"
-								:class="getPillClass(article.category, idx)"
-							>
-								{{ getPillText(article.category, idx) }}
+						<h3 class="hero-title md-headline-small">{{ heroArticle.title }}</h3>
+						<p class="hero-excerpt md-body-large">{{ heroArticle.abstract }}</p>
+						<div class="hero-footer">
+							<span class="md-label-large hero-cta">
+								阅读全文
+								<span class="md-icon sm" aria-hidden="true">arrow_forward</span>
 							</span>
-							<h3 class="feature-card-title">{{ article.title }}</h3>
-							<div class="feature-card-date">{{ article.date }}</div>
 						</div>
 					</div>
-				</div>
-
-				<!-- "View All" Pill Button (Image 2) -->
-				<div class="view-all-wrapper">
-					<router-link to="/archive" class="apple-pill-btn">
-						View All
-					</router-link>
-				</div>
+				</article>
 			</section>
 
-			<!-- 3. "More from Apple Newsroom" 2-COLUMN LIST (Image 3) -->
-			<section v-if="moreArticles.length > 0" class="newsroom-section more-news-section">
-				<div class="section-title-row">
-					<h2 class="newsroom-section-heading">More from Newsroom</h2>
-				</div>
-
-				<div class="more-news-grid">
-					<div
-						v-for="article in moreArticles"
+			<!-- 2. 3-COLUMN FEATURED ARTICLES -->
+			<section v-if="gridArticles.length > 0" class="home-section">
+				<div class="feature-grid">
+					<article
+						v-for="article in gridArticles"
 						:key="article.id"
-						class="more-news-item"
+						class="feature-card md-card-tonal interactive md-card-interactive md-state-layer"
 						@click="goToArticle(article.id)"
 					>
-						<!-- Left Thumbnail -->
-						<div class="item-thumb-box">
+						<div class="feature-media">
 							<img
 								v-if="article.imagePath && article.imagePath !== 'none'"
 								:src="article.imagePath"
 								:alt="article.title"
-								class="item-thumb-img"
+								class="feature-img"
 								loading="lazy"
 							/>
-							<div v-else class="item-thumb-fallback">
-								<span>{{ article.category }}</span>
+							<div v-else class="feature-media-fallback">
+								<span class="md-label-large">{{ getBadgeName(article.category) }}</span>
 							</div>
 						</div>
 
-						<!-- Right Info -->
-						<div class="item-info-box">
-							<div class="item-category-tag">
-								{{ getBadgeName(article.category, 'UPDATE') }}
+						<div class="feature-body">
+							<div class="feature-meta">
+								<span class="md-assist-chip">{{ getBadgeName(article.category) }}</span>
+								<span class="md-label-small feature-date">{{ article.date }}</span>
 							</div>
-							<h4 class="item-title">{{ article.title }}</h4>
-							<div class="item-date">{{ article.date }}</div>
+							<h3 class="feature-title md-title-large">{{ article.title }}</h3>
+							<p class="feature-abstract md-body-medium">{{ article.abstract }}</p>
 						</div>
-					</div>
+					</article>
+				</div>
+
+				<div class="view-all-row">
+					<router-link to="/archive" class="md-btn md-btn--tonal">
+						<span>查看全部</span>
+						<span class="md-icon sm" aria-hidden="true">arrow_forward</span>
+					</router-link>
 				</div>
 			</section>
 
-			<!-- 4. APPLE CUPERTINO TECH SPECS & PROFILE (Designed by Glowingstone) -->
-			<section class="newsroom-section specs-section">
-				<Title :msg="msg"/>
+			<!-- 3. MORE ARTICLES (M3 Two-Line List) -->
+			<section v-if="moreArticles.length > 0" class="home-section">
+				<div class="section-header">
+					<h2 class="md-headline-medium section-heading">更多文章</h2>
+				</div>
+
+				<div class="md-list-card">
+					<template v-for="(article, idx) in moreArticles" :key="article.id">
+						<div
+							class="md-list-item md-state-layer"
+							@click="goToArticle(article.id)"
+						>
+							<div class="list-thumb">
+								<img
+									v-if="article.imagePath && article.imagePath !== 'none'"
+									:src="article.imagePath"
+									:alt="article.title"
+									class="list-thumb-img"
+									loading="lazy"
+								/>
+								<div v-else class="list-thumb-fallback">
+									<span class="md-icon sm" aria-hidden="true">article</span>
+								</div>
+							</div>
+
+							<div class="list-text">
+								<div class="list-headline md-title-medium">{{ article.title }}</div>
+								<div class="list-supporting md-body-medium">
+									<span>{{ getBadgeName(article.category) }}</span>
+									<span class="meta-dot">·</span>
+									<span>{{ article.date }}</span>
+									<span class="meta-dot">·</span>
+									<span class="supporting-abstract">{{ article.abstract }}</span>
+								</div>
+							</div>
+
+							<span class="md-icon list-trailing" aria-hidden="true">chevron_right</span>
+						</div>
+						<div v-if="idx < moreArticles.length - 1" class="inset-divider-wrap">
+							<hr class="md-divider" />
+						</div>
+					</template>
+				</div>
 			</section>
 
-			<!-- 5. JOURNALS / QUICK READS -->
-			<section class="newsroom-section journals-section">
+			<!-- 4. OPEN SOURCE PROJECTS -->
+			<section class="home-section">
+				<div class="section-header with-action">
+					<h2 class="md-headline-medium section-heading">开源项目</h2>
+					<router-link to="/projects" class="md-btn md-btn--text">
+						查看全部 ({{ projectList.length }}) &rarr;
+					</router-link>
+				</div>
+
+				<div class="home-projects-grid">
+					<ProjectCard
+						v-for="proj in featuredProjectList"
+						:key="proj.owner + '/' + proj.repo"
+						:project="proj"
+					/>
+				</div>
+			</section>
+
+			<!-- 5. TECH SPECS & PROFILE -->
+			<section class="home-section">
+				<SpecsSection :msg="msg" />
+			</section>
+
+			<!-- 6. JOURNALS / QUICK READS -->
+			<section class="home-section">
 				<Journals />
 			</section>
 
@@ -121,20 +187,23 @@
 </template>
 
 <script>
-import { ref, onMounted } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import path from 'path';
 import fm from 'front-matter';
-import Title from './Title.vue';
+import SpecsSection from './Title.vue';
 import Journals from './Journals.vue';
 import VisitCounter from './VisitCounter.vue';
+import ProjectCard from './ProjectCard.vue';
+import { projects as initialProjects, withLiveStats } from '@/data/projects';
 
 export default {
 	name: 'HomePage',
 	components: {
-		Title,
+		SpecsSection,
 		Journals,
 		VisitCounter,
+		ProjectCard,
 	},
 	data() {
 		return {
@@ -151,45 +220,15 @@ export default {
 		const heroArticle = ref(null);
 		const gridArticles = ref([]);
 		const moreArticles = ref([]);
+		const projectList = ref([...initialProjects]);
+		const featuredProjectList = computed(() => projectList.value.filter((p) => p.featured));
 
 		const goToArticle = (articleId) => {
 			router.push(`/article/${articleId}`);
 		};
 
-		const getBadgeName = (cat, fallback = 'UPDATE') => {
-			if (!cat) return fallback;
-			if (cat === '技术') return 'UPDATE';
-			if (cat === '时事') return 'PRESS RELEASE';
-			if (cat === '闲聊') return '⚡ QUICK READ';
-			if (cat === '文章/小说') return 'PHOTOS & ESSAY';
-			return cat.toUpperCase();
-		};
-
-		const getPillText = (cat, idx) => {
-			if (idx === 0) return 'DEVELOPERS';
-			if (idx === 1) return 'CREATIVES';
-			if (idx === 2) return 'ENVIRONMENT';
-			return cat || 'STORIES';
-		};
-
-		const getPillClass = (cat, idx) => {
-			if (idx === 0) return 'pill-dev';
-			if (idx === 1) return 'pill-creative';
-			if (idx === 2) return 'pill-env';
-			return 'pill-default';
-		};
-
-		const getCardBgStyle = (article) => {
-			if (article.imagePath && article.imagePath !== 'none') {
-				return {
-					backgroundImage: `url(${article.imagePath})`,
-					backgroundSize: 'cover',
-					backgroundPosition: 'center',
-				};
-			}
-			return {
-				background: 'linear-gradient(135deg, #1d1d1f 0%, #3a3a3c 100%)',
-			};
+		const getBadgeName = (cat, fallback = '技术') => {
+			return cat || fallback;
 		};
 
 		onMounted(async () => {
@@ -229,7 +268,6 @@ export default {
 					});
 				}
 
-				// Prioritize articles with real pictures for hero & 3-column grid
 				const withImages = loaded.filter(a => a.imagePath && a.imagePath !== '/default.jpg');
 				const others = loaded.filter(a => !withImages.includes(a));
 				const ordered = [...withImages, ...others];
@@ -244,80 +282,125 @@ export default {
 					moreArticles.value = ordered.slice(4, 10);
 				}
 			} catch (err) {
-				console.error("Failed to load newsroom articles:", err);
+				console.error("Failed to load articles:", err);
 			}
+
+			projectList.value = await withLiveStats(initialProjects);
 		});
 
 		return {
 			heroArticle,
 			gridArticles,
 			moreArticles,
+			projectList,
+			featuredProjectList,
 			goToArticle,
 			getBadgeName,
-			getPillText,
-			getPillClass,
-			getCardBgStyle,
 		};
 	},
 };
 </script>
 
 <style scoped>
-.newsroom-home {
+.md-home {
 	width: 100%;
-	background-color: var(--apple-bg, #ffffff);
-	padding: 20px 0 60px;
+	padding: 8px 0 32px;
 }
 
-.newsroom-container {
-	max-width: var(--apple-max-width, 1240px);
+.home-container {
+	max-width: var(--md-max-width, 1200px);
 	margin: 0 auto;
 	padding: 0 24px;
-	box-sizing: border-box;
 }
 
-.newsroom-section {
-	margin-bottom: 72px;
+.home-section {
+	margin-bottom: 48px;
 }
 
-.section-title-row {
-	margin-bottom: 24px;
+/* 0. Welcome Expressive Banner */
+.welcome-banner {
+	position: relative;
+	padding: 40px 36px;
+	border-radius: var(--md-shape-xl, 28px);
+	overflow: hidden;
 }
 
-.newsroom-section-heading {
-	font-size: 32px;
-	font-weight: 700;
-	color: #1d1d1f;
-	letter-spacing: -0.02em;
-	margin: 0;
+.welcome-motif {
+	position: absolute;
+	right: -20px;
+	top: -20px;
+	width: 340px;
+	height: 260px;
+	color: var(--md-sys-color-primary);
+	pointer-events: none;
 }
 
-/* ==========================================================================
-   1. HERO SPLIT CARD (Image 1)
-   ========================================================================== */
-.hero-split-card {
+.welcome-content {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	max-width: 620px;
+}
+
+.welcome-title {
+	color: var(--md-sys-color-on-primary-container);
+}
+
+.welcome-bio {
+	color: var(--md-sys-color-on-primary-container);
+	opacity: 0.88;
+}
+
+.welcome-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	margin-top: 8px;
+}
+
+.section-header {
+	margin-bottom: 18px;
+}
+
+.section-header.with-action {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	flex-wrap: wrap;
+}
+
+.section-heading {
+	color: var(--md-sys-color-on-surface);
+}
+
+/* 1. Hero Article Card */
+.hero-card {
+	position: relative;
 	display: grid;
-	grid-template-columns: 1.25fr 1fr;
-	background: #ffffff;
-	border-radius: var(--apple-radius-hero, 28px);
+	grid-template-columns: 1.2fr 1fr;
+	border-radius: var(--md-shape-xl, 28px);
 	overflow: hidden;
 	cursor: pointer;
-	border: 1px solid rgba(0, 0, 0, 0.08);
-	box-shadow: 0 4px 24px rgba(0, 0, 0, 0.05);
-	transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+	background-color: var(--md-sys-color-surface-container-high);
+	transition: background-color var(--md-duration-short) var(--md-easing-standard),
+		box-shadow var(--md-duration-medium) var(--md-easing-emphasized),
+		transform var(--md-duration-medium) var(--md-easing-emphasized);
 }
 
-.hero-split-card:hover {
-	transform: translateY(-4px);
-	box-shadow: 0 16px 40px rgba(0, 0, 0, 0.09);
+.hero-card:hover {
+	box-shadow: var(--md-elevation-2);
+	transform: translateY(-2px);
 }
 
-.hero-card-media {
+.hero-media {
 	width: 100%;
-	min-height: 400px;
-	max-height: 480px;
+	min-height: 320px;
+	max-height: 420px;
 	overflow: hidden;
-	background: #f5f5f7;
+	background-color: var(--md-sys-color-surface-container-highest);
 }
 
 .hero-img {
@@ -325,10 +408,10 @@ export default {
 	height: 100%;
 	object-fit: cover;
 	display: block;
-	transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+	transition: transform var(--md-duration-medium) var(--md-easing-emphasized);
 }
 
-.hero-split-card:hover .hero-img {
+.hero-card:hover .hero-img {
 	transform: scale(1.03);
 }
 
@@ -338,283 +421,249 @@ export default {
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	background: linear-gradient(135deg, #2c3e50, #3498db);
+	background-color: var(--md-sys-color-secondary-container);
 }
 
-.fallback-badge {
-	color: #ffffff;
-	font-weight: 700;
-	font-size: 18px;
-	padding: 8px 20px;
-	background: rgba(255, 255, 255, 0.2);
-	backdrop-filter: blur(8px);
-	border-radius: 980px;
-}
-
-.hero-card-content {
-	padding: 48px 48px;
+.hero-content {
+	padding: 36px;
 	display: flex;
 	flex-direction: column;
 	justify-content: center;
+	gap: 14px;
 }
 
-.hero-badge-tag {
-	font-size: 12px;
-	font-weight: 700;
-	letter-spacing: 0.06em;
-	color: #86868b;
-	text-transform: uppercase;
-	margin-bottom: 14px;
-}
-
-.hero-title {
-	font-size: 34px;
-	font-weight: 700;
-	line-height: 1.2;
-	color: #1d1d1f;
-	margin: 0 0 16px;
-	letter-spacing: -0.02em;
-}
-
-.hero-excerpt {
-	font-size: 16px;
-	line-height: 1.6;
-	color: #515154;
-	margin: 0 0 28px;
-	display: -webkit-box;
-	-webkit-line-clamp: 3;
-	-webkit-box-orient: vertical;
-	overflow: hidden;
+.hero-meta-row {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	flex-wrap: wrap;
 }
 
 .hero-date {
-	font-size: 14px;
-	color: #86868b;
+	color: var(--md-sys-color-on-surface-variant);
 }
 
-/* ==========================================================================
-   2. 3-COLUMN FEATURE CARDS GRID (Image 2)
-   ========================================================================== */
-.feature-cards-grid {
-	display: grid;
-	grid-template-columns: repeat(3, 1fr);
-	gap: 24px;
-	margin-bottom: 32px;
+.hero-title {
+	color: var(--md-sys-color-on-surface);
+	margin: 0;
 }
 
-.feature-visual-card {
-	position: relative;
-	height: 480px;
-	border-radius: var(--apple-radius-card, 24px);
-	overflow: hidden;
-	cursor: pointer;
-	display: flex;
-	align-items: flex-end;
-	box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
-	transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.feature-visual-card:hover {
-	transform: translateY(-6px);
-	box-shadow: 0 16px 36px rgba(0, 0, 0, 0.14);
-}
-
-.card-gradient-overlay {
-	position: absolute;
-	top: 0;
-	left: 0;
-	width: 100%;
-	height: 100%;
-	background: linear-gradient(to top, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.4) 45%, rgba(0, 0, 0, 0.05) 100%);
-	pointer-events: none;
-}
-
-.card-bottom-info {
-	position: relative;
-	z-index: 2;
-	padding: 28px 24px;
-	width: 100%;
-	box-sizing: border-box;
-}
-
-.feature-pill-badge {
-	display: inline-block;
-	padding: 4px 12px;
-	border-radius: 980px;
-	font-size: 11px;
-	font-weight: 700;
-	letter-spacing: 0.04em;
-	text-transform: uppercase;
-	color: #ffffff;
-	margin-bottom: 12px;
-}
-
-.pill-dev {
-	background: #1d1d1f;
-	border: 1px solid rgba(255, 255, 255, 0.2);
-}
-
-.pill-creative {
-	background: #6e3ff3;
-}
-
-.pill-env {
-	background: #d85a1a;
-}
-
-.pill-default {
-	background: rgba(255, 255, 255, 0.2);
-	backdrop-filter: blur(6px);
-}
-
-.feature-card-title {
-	font-size: 21px;
-	font-weight: 700;
-	line-height: 1.3;
-	color: #ffffff;
-	margin: 0 0 10px;
-	letter-spacing: -0.015em;
+.hero-excerpt {
+	color: var(--md-sys-color-on-surface-variant);
+	margin: 0;
 	display: -webkit-box;
 	-webkit-line-clamp: 3;
 	-webkit-box-orient: vertical;
 	overflow: hidden;
 }
 
-.feature-card-date {
-	font-size: 13px;
-	color: rgba(255, 255, 255, 0.7);
+.hero-footer {
+	margin-top: 4px;
 }
 
-/* "View All" Button (Image 2) */
-.view-all-wrapper {
-	display: flex;
-	justify-content: center;
-	margin-top: 16px;
-}
-
-.apple-pill-btn {
-	display: inline-block;
-	padding: 10px 32px;
-	background: #f5f5f7;
-	color: #1d1d1f;
-	border-radius: 980px;
-	font-size: 14px;
-	font-weight: 500;
-	transition: background-color 0.18s ease, transform 0.15s ease;
-}
-
-.apple-pill-btn:hover {
-	background: #e8e8ed;
-	transform: scale(1.02);
-}
-
-/* ==========================================================================
-   3. "MORE FROM APPLE NEWSROOM" 2-COLUMN LIST (Image 3)
-   ========================================================================== */
-.more-news-grid {
-	display: grid;
-	grid-template-columns: repeat(2, 1fr);
-	column-gap: 48px;
-}
-
-.more-news-item {
-	display: flex;
-	gap: 20px;
-	padding: 24px 0;
-	border-top: 1px solid var(--apple-border, #e5e5ea);
-	cursor: pointer;
+.hero-cta {
+	display: inline-flex;
 	align-items: center;
-	transition: opacity 0.15s ease;
+	gap: 6px;
+	color: var(--md-sys-color-primary);
 }
 
-.more-news-item:hover {
-	opacity: 0.85;
+/* 2. 3-Column Feature Cards */
+.feature-grid {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 20px;
+	margin-bottom: 24px;
 }
 
-.item-thumb-box {
-	width: 120px;
-	height: 100px;
-	border-radius: var(--apple-radius-thumb, 18px);
+.feature-card {
+	display: flex;
+	flex-direction: column;
 	overflow: hidden;
-	flex-shrink: 0;
-	background: #f5f5f7;
+	cursor: pointer;
+	border-radius: var(--md-shape-card, 24px);
 }
 
-.item-thumb-img {
+.feature-media {
+	width: 100%;
+	aspect-ratio: 16 / 9;
+	overflow: hidden;
+	background-color: var(--md-sys-color-surface-container-highest);
+}
+
+.feature-img {
 	width: 100%;
 	height: 100%;
 	object-fit: cover;
 	display: block;
+	transition: transform var(--md-duration-medium) var(--md-easing-emphasized);
 }
 
-.item-thumb-fallback {
+.feature-card:hover .feature-img {
+	transform: scale(1.04);
+}
+
+.feature-media-fallback {
 	width: 100%;
 	height: 100%;
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	background: #f5f5f7;
-	font-size: 12px;
-	color: #86868b;
-	font-weight: 600;
+	background-color: var(--md-sys-color-secondary-container);
+	color: var(--md-sys-color-on-secondary-container);
 }
 
-.item-info-box {
+.feature-body {
+	padding: 20px;
 	display: flex;
 	flex-direction: column;
+	gap: 10px;
 	flex: 1;
 }
 
-.item-category-tag {
-	font-size: 11px;
-	font-weight: 700;
-	letter-spacing: 0.05em;
-	color: #86868b;
-	text-transform: uppercase;
-	margin-bottom: 6px;
+.feature-meta {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
 }
 
-.item-title {
-	font-size: 18px;
-	font-weight: 700;
-	line-height: 1.35;
-	color: #1d1d1f;
-	margin: 0 0 8px;
-	letter-spacing: -0.01em;
+.feature-date {
+	color: var(--md-sys-color-on-surface-variant);
+}
+
+.feature-title {
+	color: var(--md-sys-color-on-surface);
+	margin: 0;
 	display: -webkit-box;
 	-webkit-line-clamp: 2;
 	-webkit-box-orient: vertical;
 	overflow: hidden;
 }
 
-.item-date {
-	font-size: 13px;
-	color: #86868b;
+.feature-abstract {
+	color: var(--md-sys-color-on-surface-variant);
+	margin: 0;
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
 }
 
-/* Responsive */
+.view-all-row {
+	display: flex;
+	justify-content: center;
+}
+
+/* 3. More Articles M3 Two-Line List */
+.md-list-card {
+	border-radius: var(--md-shape-card, 24px);
+	overflow: hidden;
+	background-color: var(--md-sys-color-surface-container);
+}
+
+.md-list-item {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	padding: 14px 20px;
+	cursor: pointer;
+}
+
+.inset-divider-wrap {
+	padding: 0 20px;
+}
+
+.list-thumb {
+	width: 56px;
+	height: 56px;
+	border-radius: var(--md-shape-lg, 16px);
+	overflow: hidden;
+	flex-shrink: 0;
+	background-color: var(--md-sys-color-surface-container-highest);
+}
+
+.list-thumb-img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+}
+
+.list-thumb-fallback {
+	width: 100%;
+	height: 100%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: var(--md-sys-color-on-surface-variant);
+}
+
+.list-text {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.list-headline {
+	color: var(--md-sys-color-on-surface);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.list-supporting {
+	color: var(--md-sys-color-on-surface-variant);
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	white-space: nowrap;
+	overflow: hidden;
+}
+
+.supporting-abstract {
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.meta-dot {
+	opacity: 0.6;
+}
+
+.list-trailing {
+	color: var(--md-sys-color-on-surface-variant);
+}
+
+/* 4. Open Source Projects Grid */
+.home-projects-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+	gap: 20px;
+}
+
 @media screen and (max-width: 960px) {
-	.hero-split-card {
+	.welcome-banner {
+		padding: 28px 24px;
+	}
+	.hero-card {
 		grid-template-columns: 1fr;
 	}
-	.hero-card-media {
-		min-height: 260px;
+	.hero-media {
+		min-height: 220px;
 	}
-	.hero-card-content {
-		padding: 32px 24px;
+	.hero-content {
+		padding: 24px;
 	}
-	.hero-title {
-		font-size: 26px;
-	}
-	.feature-cards-grid {
+	.feature-grid {
 		grid-template-columns: 1fr;
 	}
-	.feature-visual-card {
-		height: 380px;
-	}
-	.more-news-grid {
+}
+
+@media screen and (max-width: 480px) {
+	.home-projects-grid {
 		grid-template-columns: 1fr;
-		column-gap: 0;
 	}
 }
 </style>

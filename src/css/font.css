@@ -1,5 +1,3 @@
-@import url(https://cdn.jsdelivr.net/npm/firacode@6.2.0/distr/fira_code.css);
-
 @font-face {
     font-family: Inter;
     src: url(fonts/Inter.ttf);
@@ -9,10 +7,8 @@
     font-family: Jetbrains;
     src: url(fonts/JetBrains.ttf);
 }
+
 @font-face {
     font-family: NotoSans;
     src: url(fonts/NotoSans.ttf);
-}
-*{
-    font-family: Inter, NotoSans;
 }

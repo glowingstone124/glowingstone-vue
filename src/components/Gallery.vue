@@ -1,23 +1,19 @@
 <template>
-	<div class="gallery-page">
-		<!-- Bandwidth Warning Modal -->
-		<transition name="apple-fade">
+	<div class="md-gallery-page">
+		<!-- M3 Basic Dialog: Bandwidth Warning -->
+		<transition name="md-fade">
 			<div v-if="showWarn" class="warn-overlay">
-				<div class="apple-dialog-card">
+				<div class="md-dialog-card" role="dialog" aria-modal="true" aria-labelledby="gallery-warn-title">
 					<div class="dialog-icon-box">
-						<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#0071e3" stroke-width="2">
-							<rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-							<circle cx="8.5" cy="8.5" r="1.5"></circle>
-							<polyline points="21 15 16 10 5 21"></polyline>
-						</svg>
+						<span class="md-icon dialog-icon" aria-hidden="true">photo_library</span>
 					</div>
-					<h3 class="dialog-title">画廊原图流量提示</h3>
-					<p class="dialog-desc">
-						画廊包含多张高分辨率原图与现场摄影，预估需要消耗约 30MB 流量。请确认是否继续加载？
+					<h3 id="gallery-warn-title" class="md-headline-small dialog-title">该页面含有大量图片</h3>
+					<p class="md-body-medium dialog-desc">
+						预估需要消耗 &gt;30MB 流量，请确认是否继续加载？
 					</p>
 					<div class="dialog-actions">
-						<button class="apple-btn-pill primary" @click="goLoadImages">继续浏览画廊</button>
-						<button class="apple-btn-pill" @click="abortToHome">返回首页</button>
+						<button type="button" class="md-btn md-btn--text" @click="abortToHome">返回首页</button>
+						<button type="button" class="md-btn md-btn--filled" @click="goLoadImages">继续浏览</button>
 					</div>
 				</div>
 			</div>
@@ -25,62 +21,110 @@
 
 		<!-- Main Gallery Container -->
 		<div v-if="!showWarn" class="gallery-main-container">
-			<!-- Section Header -->
-			<div class="page-header">
-				<span class="apple-badge">PHOTO GALLERY &amp; MOMENTS</span>
-				<h1 class="page-title">画廊与摄影特辑</h1>
-				<p class="page-desc">定格生活光影、技术峰会与漫游足迹（共 {{ galleryItems.length }} 帧摄影作品）。</p>
-			</div>
+			<header class="page-header">
+				<h1 class="md-display-small page-title">画廊</h1>
+				<span class="md-assist-chip secondary">
+					<span class="md-icon sm" aria-hidden="true">photo_library</span>
+					{{ galleryItems.length }} 张照片
+				</span>
+			</header>
 
-			<!-- Apple Photo Bento Grid -->
-			<div class="apple-photo-grid">
-				<div
+			<div class="md-photo-grid">
+				<article
 					v-for="(item, idx) in galleryItems"
 					:key="idx"
-					class="apple-photo-card"
-					:class="idx === 0 || idx === 3 ? 'span-2' : ''"
+					class="md-photo-card md-card-tonal interactive md-card-interactive md-state-layer"
+					:class="idx === 0 || idx === 4 ? 'span-2' : ''"
 					@click="openLightbox(idx)"
 				>
-					<div class="photo-img-wrapper">
+					<div class="photo-media-box">
+						<div v-if="thumbLoading[idx]" class="photo-shimmer" aria-hidden="true"></div>
 						<img
 							:src="item.thumbnailUrl || item.imageUrl"
 							:alt="item.description"
 							class="photo-img"
+							:class="{ loaded: !thumbLoading[idx] }"
 							loading="lazy"
+							@load="onThumbLoaded(idx)"
+							@error="onThumbLoaded(idx)"
 						/>
-						<div class="photo-gradient-overlay"></div>
 					</div>
 
-					<div class="photo-info-bar">
-						<span class="photo-pill-date">{{ item.date }}</span>
-						<p class="photo-caption">{{ item.description }}</p>
+					<div class="photo-caption-bar">
+						<span class="md-assist-chip photo-date-chip">{{ item.date }}</span>
+						<p class="photo-caption md-body-large">{{ item.description }}</p>
 					</div>
-				</div>
+				</article>
 			</div>
 		</div>
 
-		<!-- Apple Lightbox Modal -->
-		<transition name="apple-fade">
+		<!-- M3 Lightbox Viewer -->
+		<transition name="md-fade">
 			<div v-if="lightboxIndex !== null" class="lightbox-backdrop" @click.self="closeLightbox">
-				<div class="lightbox-window">
-					<button class="lightbox-close-btn" @click="closeLightbox">✕</button>
-
-					<div class="lightbox-image-box">
-						<img
-							:src="galleryItems[lightboxIndex].imageUrl"
-							:alt="galleryItems[lightboxIndex].description"
-							class="lightbox-img"
-						/>
+				<div class="lightbox-shell" role="dialog" aria-modal="true" aria-label="图片预览">
+					<div class="lightbox-topbar">
+						<span class="md-assist-chip secondary lb-index-chip">
+							{{ lightboxIndex + 1 }} / {{ galleryItems.length }}
+						</span>
+						<div class="lightbox-top-actions">
+							<a
+								:href="galleryItems[lightboxIndex].imageUrl"
+								target="_blank"
+								rel="noopener"
+								class="md-icon-btn lb-top-btn"
+								title="在新标签页打开原图"
+								aria-label="在新标签页打开原图"
+							>
+								<span class="md-icon" aria-hidden="true">open_in_new</span>
+							</a>
+							<button
+								type="button"
+								class="md-icon-btn lb-top-btn"
+								aria-label="关闭预览"
+								@click="closeLightbox"
+							>
+								<span class="md-icon" aria-hidden="true">close</span>
+							</button>
+						</div>
 					</div>
 
-					<div class="lightbox-info-row">
-						<div>
-							<span class="lb-date">{{ galleryItems[lightboxIndex].date }}</span>
-							<p class="lb-desc">{{ galleryItems[lightboxIndex].description }}</p>
+					<div class="lightbox-stage">
+						<button
+							type="button"
+							class="md-icon-btn tonal lb-nav-btn prev"
+							aria-label="上一张"
+							@click.stop="prevPhoto"
+						>
+							<span class="md-icon" aria-hidden="true">chevron_left</span>
+						</button>
+
+						<div class="lightbox-image-wrap">
+							<div v-if="lightboxLoading" class="lb-spinner" aria-label="加载原图中">
+								<span class="md-icon lb-spin-icon" aria-hidden="true">progress_activity</span>
+							</div>
+							<img
+								:key="galleryItems[lightboxIndex].imageUrl"
+								:src="galleryItems[lightboxIndex].imageUrl"
+								:alt="galleryItems[lightboxIndex].description"
+								class="lightbox-img"
+								@load="lightboxLoading = false"
+								@error="lightboxLoading = false"
+							/>
 						</div>
-						<div class="lb-counter">
-							{{ lightboxIndex + 1 }} / {{ galleryItems.length }}
-						</div>
+
+						<button
+							type="button"
+							class="md-icon-btn tonal lb-nav-btn next"
+							aria-label="下一张"
+							@click.stop="nextPhoto"
+						>
+							<span class="md-icon" aria-hidden="true">chevron_right</span>
+						</button>
+					</div>
+
+					<div class="lightbox-caption-bar">
+						<span class="md-assist-chip">{{ galleryItems[lightboxIndex].date }}</span>
+						<p class="md-body-large lb-desc">{{ galleryItems[lightboxIndex].description }}</p>
 					</div>
 				</div>
 			</div>
@@ -94,39 +138,66 @@
 import VisitCounter from "@/components/VisitCounter.vue";
 
 export default {
-	name: 'Gallery',
+	name: 'GalleryPage',
 	components: { VisitCounter },
 	data() {
 		return {
 			showWarn: true,
 			lightboxIndex: null,
+			lightboxLoading: false,
+			thumbLoading: [],
 			galleryItems: [
 				{
-					imageUrl: "https://bucket.glowingstone.cn/xianxia.png",
-					thumbnailUrl: "https://bucket.glowingstone.cn/xianxia.png",
-					date: "2024-05",
-					description: "长宁旧街道，傍晚散步时的街景与路灯。",
+					imageUrl: 'https://bucket.glowingstone.cn/instant_blue.jpg',
+					description: 'Instant Blue背景图，因为这首歌喜欢上了秘封',
+					date: '第138季 日与秋与木之年',
 				},
 				{
-					imageUrl: "/komeji2.jpg",
-					thumbnailUrl: "/komeji2.jpg",
-					date: "2024-09",
-					description: "古明地恋插画写真特辑。",
+					imageUrl: 'https://bucket.glowingstone.cn/synchro0.jpg',
+					description: '圆梦Synchro0，感谢朋友投喂',
+					date: '第140季 星与春与土之年 & 2025/1/11',
 				},
 				{
-					imageUrl: "/default.jpg",
-					thumbnailUrl: "/default.jpg",
-					date: "2024-08",
-					description: "博客早期默认封面摄影。",
+					imageUrl: 'https://bucket.glowingstone.cn/koishi_with_xnu.jpeg',
+					description: '恋恋和XNU，摄于SUES长宁校区',
+					date: '第139季 月与冬与金之年 & 2024/10/29',
 				},
 				{
-					imageUrl: "/talk-about-coroutines.md.jpg",
-					thumbnailUrl: "/talk-about-coroutines.md.jpg",
-					date: "2024-09",
-					description: "Kotlin 协程架构专题特写。",
+					imageUrl: 'https://bucket.glowingstone.cn/hifuu_city2.jpg',
+					description: '秘封...',
+					date: '2024/10',
+				},
+				{
+					imageUrl: 'https://bucket.glowingstone.cn/kotlin_shanghai_0703.jpg',
+					description: 'Kotlin上海用户组在24年7月的聚会，我与上海KUG的朋友们',
+					date: '2024/07',
+				},
+				{
+					imageUrl: 'https://bucket.glowingstone.cn/shanghai_srbs1.jpg',
+					description: '森罗万象10/5上海 one man live，有幸到场',
+					date: '2024/10',
+				},
+				{
+					imageUrl: 'https://bucket.glowingstone.cn/shanghai_srbs2.png',
+					description: '森罗万象10/5上海 one man live，合照',
+					date: '2024/10',
+				},
+				{
+					imageUrl: 'https://bucket.glowingstone.cn/kotlin_shanghai_0301.jpg',
+					description: 'KUG Shanghai X Jetbrains，3/1线下活动的合影',
+					date: '2024/03',
 				},
 			],
 		};
+	},
+	created() {
+		this.thumbLoading = this.galleryItems.map(() => true);
+	},
+	mounted() {
+		window.addEventListener('keydown', this.handleKeydown);
+	},
+	beforeUnmount() {
+		window.removeEventListener('keydown', this.handleKeydown);
 	},
 	methods: {
 		goLoadImages() {
@@ -135,77 +206,111 @@ export default {
 		abortToHome() {
 			this.$router.push('/');
 		},
+		onThumbLoaded(idx) {
+			this.thumbLoading[idx] = false;
+		},
 		openLightbox(index) {
+			this.lightboxLoading = true;
 			this.lightboxIndex = index;
 		},
 		closeLightbox() {
 			this.lightboxIndex = null;
+			this.lightboxLoading = false;
+		},
+		prevPhoto() {
+			if (this.lightboxIndex === null) return;
+			this.lightboxLoading = true;
+			this.lightboxIndex = (this.lightboxIndex - 1 + this.galleryItems.length) % this.galleryItems.length;
+		},
+		nextPhoto() {
+			if (this.lightboxIndex === null) return;
+			this.lightboxLoading = true;
+			this.lightboxIndex = (this.lightboxIndex + 1) % this.galleryItems.length;
+		},
+		handleKeydown(e) {
+			if (this.lightboxIndex === null) return;
+			if (e.key === 'Escape') {
+				this.closeLightbox();
+			} else if (e.key === 'ArrowLeft') {
+				this.prevPhoto();
+			} else if (e.key === 'ArrowRight') {
+				this.nextPhoto();
+			}
 		},
 	},
 };
 </script>
 
 <style scoped>
-.gallery-page {
+.md-gallery-page {
 	width: 100%;
-	padding: 40px 0 80px;
+	padding: 16px 0 40px;
 }
 
 .gallery-main-container {
-	max-width: var(--apple-max-width, 1240px);
+	max-width: var(--md-max-width, 1200px);
 	margin: 0 auto;
 	padding: 0 24px;
-	box-sizing: border-box;
 }
 
 .page-header {
-	margin-bottom: 36px;
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	margin-bottom: 28px;
+	flex-wrap: wrap;
 }
 
 .page-title {
-	font-size: 38px;
-	font-weight: 700;
-	color: #1d1d1f;
-	margin: 8px 0 12px;
-	letter-spacing: -0.02em;
+	color: var(--md-sys-color-on-surface);
 }
 
-.page-desc {
-	font-size: 16px;
-	color: #86868b;
-	margin: 0;
-}
-
-/* Apple Photo Grid */
-.apple-photo-grid {
+.md-photo-grid {
 	display: grid;
 	grid-template-columns: repeat(3, 1fr);
-	gap: 24px;
+	gap: 20px;
 }
 
-.apple-photo-card {
-	position: relative;
-	height: 380px;
-	border-radius: var(--apple-radius-card, 24px);
+.md-photo-card {
+	display: flex;
+	flex-direction: column;
+	border-radius: var(--md-shape-card, 24px);
 	overflow: hidden;
 	cursor: pointer;
-	box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
-	transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.apple-photo-card.span-2 {
+.md-photo-card.span-2 {
 	grid-column: span 2;
 }
 
-.apple-photo-card:hover {
-	transform: translateY(-6px);
-	box-shadow: 0 16px 36px rgba(0, 0, 0, 0.12);
+.photo-media-box {
+	position: relative;
+	width: 100%;
+	height: 280px;
+	overflow: hidden;
+	background-color: var(--md-sys-color-surface-container-highest);
 }
 
-.photo-img-wrapper {
-	width: 100%;
-	height: 100%;
-	position: relative;
+.md-photo-card.span-2 .photo-media-box {
+	height: 320px;
+}
+
+.photo-shimmer {
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(
+		90deg,
+		var(--md-sys-color-surface-container-high) 0%,
+		var(--md-sys-color-surface-container-highest) 50%,
+		var(--md-sys-color-surface-container-high) 100%
+	);
+	background-size: 200% 100%;
+	animation: md-shimmer 1.4s infinite linear;
+}
+
+@keyframes md-shimmer {
+	0% { background-position: 200% 0; }
+	100% { background-position: -200% 0; }
 }
 
 .photo-img {
@@ -213,192 +318,215 @@ export default {
 	height: 100%;
 	object-fit: cover;
 	display: block;
-	transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+	opacity: 0;
+	transition: opacity 280ms var(--md-easing-standard),
+		transform var(--md-duration-medium) var(--md-easing-emphasized);
 }
 
-.apple-photo-card:hover .photo-img {
-	transform: scale(1.04);
+.photo-img.loaded {
+	opacity: 1;
 }
 
-.photo-gradient-overlay {
-	position: absolute;
-	top: 0;
-	left: 0;
-	width: 100%;
-	height: 100%;
-	background: linear-gradient(to top, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0.2) 50%, transparent 100%);
-	pointer-events: none;
+.md-photo-card:hover .photo-img {
+	transform: scale(1.03);
 }
 
-.photo-info-bar {
-	position: absolute;
-	bottom: 0;
-	left: 0;
-	width: 100%;
-	padding: 24px;
-	box-sizing: border-box;
-	z-index: 2;
+.photo-caption-bar {
+	padding: 16px 20px 20px;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 8px;
 }
 
-.photo-pill-date {
-	display: inline-block;
-	padding: 3px 10px;
-	border-radius: 980px;
-	font-size: 11px;
-	font-weight: 700;
-	background: rgba(255, 255, 255, 0.25);
-	backdrop-filter: blur(8px);
-	color: #ffffff;
-	margin-bottom: 8px;
+.photo-date-chip {
+	background-color: var(--md-sys-color-secondary-container);
+	color: var(--md-sys-color-on-secondary-container);
 }
 
 .photo-caption {
-	color: #ffffff;
-	font-size: 16px;
-	font-weight: 600;
+	color: var(--md-sys-color-on-surface);
 	margin: 0;
-	line-height: 1.4;
-	text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
 }
 
-/* Warn Modal */
+/* M3 Dialog */
 .warn-overlay {
 	position: fixed;
-	top: 0;
-	left: 0;
-	width: 100vw;
-	height: 100vh;
-	background: rgba(0, 0, 0, 0.4);
-	backdrop-filter: blur(12px);
+	inset: 0;
+	background-color: rgba(0, 0, 0, 0.48);
+	backdrop-filter: blur(8px);
 	display: flex;
 	align-items: center;
 	justify-content: center;
 	z-index: 2000;
 	padding: 24px;
-	box-sizing: border-box;
 }
 
-.apple-dialog-card {
-	background: #ffffff;
-	border-radius: var(--apple-radius-card, 24px);
-	padding: 40px;
-	max-width: 460px;
+.md-dialog-card {
+	background-color: var(--md-sys-color-surface-container-high);
+	color: var(--md-sys-color-on-surface);
+	border-radius: var(--md-shape-xl, 28px);
+	padding: 28px;
+	max-width: 420px;
 	width: 100%;
 	text-align: center;
-	box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+	box-shadow: var(--md-elevation-4);
 }
 
 .dialog-icon-box {
-	margin-bottom: 20px;
+	margin-bottom: 12px;
+}
+
+.dialog-icon {
+	font-size: 32px;
+	color: var(--md-sys-color-secondary);
 }
 
 .dialog-title {
-	font-size: 22px;
-	font-weight: 700;
-	color: #1d1d1f;
+	color: var(--md-sys-color-on-surface);
 	margin: 0 0 12px;
 }
 
 .dialog-desc {
-	font-size: 15px;
-	line-height: 1.6;
-	color: #6e6e73;
-	margin: 0 0 28px;
+	color: var(--md-sys-color-on-surface-variant);
+	margin: 0 0 24px;
 }
 
 .dialog-actions {
 	display: flex;
-	justify-content: center;
-	gap: 16px;
+	justify-content: flex-end;
+	gap: 8px;
 }
 
 /* Lightbox Modal */
 .lightbox-backdrop {
 	position: fixed;
-	top: 0;
-	left: 0;
-	width: 100vw;
-	height: 100vh;
-	background: rgba(0, 0, 0, 0.85);
-	backdrop-filter: blur(16px);
+	inset: 0;
+	background-color: rgba(10, 10, 14, 0.9);
+	backdrop-filter: blur(12px);
 	display: flex;
 	align-items: center;
 	justify-content: center;
 	z-index: 3000;
-	padding: 32px;
-	box-sizing: border-box;
+	padding: 20px;
 }
 
-.lightbox-window {
-	position: relative;
-	max-width: 90vw;
-	max-height: 90vh;
+.lightbox-shell {
+	width: 100%;
+	max-width: 1080px;
+	max-height: 92vh;
 	display: flex;
 	flex-direction: column;
-	align-items: center;
+	gap: 16px;
 }
 
-.lightbox-close-btn {
-	position: absolute;
-	top: -44px;
-	right: 0;
-	background: rgba(255, 255, 255, 0.2);
-	border: none;
+.lightbox-topbar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.lightbox-top-actions {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.lb-top-btn {
 	color: #ffffff;
-	font-size: 18px;
-	width: 36px;
-	height: 36px;
-	border-radius: 50%;
-	cursor: pointer;
+	background-color: rgba(255, 255, 255, 0.14);
+}
+
+.lightbox-stage {
+	position: relative;
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	backdrop-filter: blur(6px);
+	gap: 12px;
+	min-height: 240px;
 }
 
-.lightbox-image-box {
-	max-height: 75vh;
-	overflow: hidden;
-	border-radius: 18px;
+.lightbox-image-wrap {
+	position: relative;
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	max-height: 70vh;
+}
+
+.lb-spinner {
+	position: absolute;
+	color: #ffffff;
+}
+
+.lb-spin-icon {
+	font-size: 36px;
+	animation: md-spin 0.9s linear infinite;
+}
+
+@keyframes md-spin {
+	to { transform: rotate(360deg); }
 }
 
 .lightbox-img {
 	max-width: 100%;
-	max-height: 75vh;
+	max-height: 70vh;
 	object-fit: contain;
+	border-radius: var(--md-shape-lg, 16px);
 	display: block;
 }
 
-.lightbox-info-row {
-	width: 100%;
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
-	color: #ffffff;
-	margin-top: 16px;
+.lb-nav-btn {
+	flex-shrink: 0;
 }
 
-.lb-date {
-	font-size: 12px;
-	color: rgba(255, 255, 255, 0.6);
+.lightbox-caption-bar {
+	background-color: var(--md-sys-color-surface-container-high);
+	color: var(--md-sys-color-on-surface);
+	border-radius: var(--md-shape-xl, 28px);
+	padding: 14px 20px;
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	flex-wrap: wrap;
 }
 
 .lb-desc {
-	font-size: 15px;
-	margin: 4px 0 0;
+	color: var(--md-sys-color-on-surface);
+	margin: 0;
 }
 
-.lb-counter {
-	font-size: 13px;
-	color: rgba(255, 255, 255, 0.6);
+.md-fade-enter-active,
+.md-fade-leave-active {
+	transition: opacity var(--md-duration-short) var(--md-easing-standard);
 }
 
-@media screen and (max-width: 860px) {
-	.apple-photo-grid {
+.md-fade-enter-from,
+.md-fade-leave-to {
+	opacity: 0;
+}
+
+@media screen and (max-width: 1024px) {
+	.md-photo-grid {
+		grid-template-columns: repeat(2, 1fr);
+	}
+	.md-photo-card.span-2 {
+		grid-column: span 1;
+	}
+	.md-photo-card.span-2 .photo-media-box {
+		height: 280px;
+	}
+}
+
+@media screen and (max-width: 640px) {
+	.md-photo-grid {
 		grid-template-columns: 1fr;
 	}
-	.apple-photo-card.span-2 {
-		grid-column: span 1;
+	.lb-nav-btn {
+		width: 36px;
+		height: 36px;
 	}
 }
 </style>

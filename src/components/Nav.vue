@@ -1,137 +1,342 @@
 <template>
-	<header class="apple-header-wrapper" :class="{ 'scrolled': isScrolled }">
-		<!-- 1. Apple Global Navigation Bar -->
-		<div class="apple-global-nav">
-			<div class="global-nav-container">
-				<!-- Apple-style Logo -->
-				<router-link to="/" class="global-logo" title="Glowstone Newsroom">
-					<span class="logo-text">Glowstone</span>
+	<div class="md-nav-root">
+		<!-- Desktop Navigation Rail (>= 960px) -->
+		<aside class="md-nav-rail" aria-label="主导航">
+			<div class="rail-top">
+				<router-link to="/" class="rail-avatar-link" title="Glowingstone 首页">
+					<img
+						src="https://avatars.githubusercontent.com/u/163746181"
+						alt="Glowingstone"
+						class="rail-avatar"
+					/>
 				</router-link>
 
-				<!-- Global Menu Items -->
-				<nav class="global-menu">
-					<router-link
-						v-for="item in navItems"
-						:key="item.path"
-						:to="item.path"
-						class="global-nav-link"
-						:class="{ active: isRouteActive(item.path) }"
-					>
-						{{ item.name }}
-					</router-link>
-				</nav>
-
-				<!-- Mobile Menu Toggle Button -->
-				<button class="mobile-menu-btn" @click="mobileMenuOpen = !mobileMenuOpen" aria-label="Toggle navigation">
-					<svg v-if="!mobileMenuOpen" width="18" height="18" viewBox="0 0 18 18" fill="none">
-						<path d="M2 4.5h14M2 9h14M2 13.5h14" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
-					</svg>
-					<svg v-else width="18" height="18" viewBox="0 0 18 18" fill="none">
-						<path d="M4 4l10 10M14 4L4 14" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
-					</svg>
+				<button
+					class="md-fab rail-search-fab"
+					type="button"
+					title="搜索文章"
+					aria-label="搜索文章"
+					@click="openSearchModal"
+				>
+					<span class="md-icon" aria-hidden="true">search</span>
 				</button>
 			</div>
-		</div>
 
-		<!-- 2. Apple Newsroom Sub-Header (Subnav) -->
-		<div class="apple-newsroom-subnav">
-			<div class="subnav-container">
-				<!-- Left: Newsroom Brand -->
-				<div class="subnav-brand">
-					<router-link to="/" class="newsroom-title">
-						Newsroom
-					</router-link>
+			<nav class="rail-destinations">
+				<router-link
+					v-for="item in navItems"
+					:key="item.path"
+					:to="item.path"
+					class="rail-item"
+					:class="{ active: isRouteActive(item.path) }"
+				>
+					<span class="rail-indicator md-state-layer">
+						<span
+							class="md-icon"
+							:class="{ filled: isRouteActive(item.path) }"
+							aria-hidden="true"
+						>
+							{{ item.icon }}
+						</span>
+					</span>
+					<span class="rail-label md-label-medium">{{ item.name }}</span>
+				</router-link>
+			</nav>
+
+			<div class="rail-bottom">
+				<div class="palette-anchor" ref="railPaletteAnchor">
+					<button
+						type="button"
+						class="md-icon-btn"
+						title="切换 Material You 主题色"
+						aria-label="切换主题色"
+						@click.stop="paletteMenuOpen = !paletteMenuOpen"
+					>
+						<span class="md-icon" aria-hidden="true">palette</span>
+					</button>
 				</div>
 
-				<!-- Right: Quick Filters & Search Pill -->
-				<div class="subnav-actions">
-					<div class="subnav-categories">
-						<router-link to="/archive" class="subnav-cat-link">全部文章</router-link>
-						<router-link to="/archive?category=技术" class="subnav-cat-link">技术</router-link>
-						<router-link to="/archive?category=闲聊" class="subnav-cat-link">随笔</router-link>
-						<router-link to="/about" class="subnav-cat-link">关于萤石</router-link>
-					</div>
+				<button
+					type="button"
+					class="md-icon-btn"
+					:title="darkModeActive ? '切换到浅色模式' : '切换到深色模式'"
+					:aria-label="darkModeActive ? '切换到浅色模式' : '切换到深色模式'"
+					@click="handleToggleMode"
+				>
+					<span class="md-icon" aria-hidden="true">
+						{{ darkModeActive ? 'light_mode' : 'dark_mode' }}
+					</span>
+				</button>
+			</div>
+		</aside>
 
-					<!-- Search Capsule Input -->
-					<div class="search-capsule" @click="focusSearch">
-						<svg class="search-icon" width="14" height="14" viewBox="0 0 16 16" fill="none">
-							<path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z" fill="currentColor"/>
-						</svg>
-						<input
-							ref="searchInput"
-							v-model="searchQuery"
-							type="text"
-							placeholder="Search Newsroom"
-							class="search-input"
-							@keydown.enter="handleSearch"
-						/>
-					</div>
+		<!-- Mobile Top App Bar (< 960px) -->
+		<header class="md-top-app-bar" :class="{ scrolled: isScrolled }">
+			<div class="topbar-leading">
+				<button
+					class="md-icon-btn"
+					type="button"
+					aria-label="打开导航菜单"
+					@click="mobileMenuOpen = true"
+				>
+					<span class="md-icon" aria-hidden="true">menu</span>
+				</button>
+				<router-link to="/" class="topbar-title md-title-large">
+					Glowingstone
+				</router-link>
+			</div>
+
+			<div class="topbar-actions">
+				<button
+					class="md-icon-btn"
+					type="button"
+					aria-label="切换主题色"
+					@click.stop="paletteMenuOpen = !paletteMenuOpen"
+				>
+					<span class="md-icon" aria-hidden="true">palette</span>
+				</button>
+				<button
+					class="md-icon-btn"
+					type="button"
+					:aria-label="darkModeActive ? '切换到浅色模式' : '切换到深色模式'"
+					@click="handleToggleMode"
+				>
+					<span class="md-icon" aria-hidden="true">
+						{{ darkModeActive ? 'light_mode' : 'dark_mode' }}
+					</span>
+				</button>
+				<button
+					class="md-icon-btn"
+					type="button"
+					aria-label="搜索文章"
+					@click="openSearchModal"
+				>
+					<span class="md-icon" aria-hidden="true">search</span>
+				</button>
+			</div>
+		</header>
+
+		<!-- Material You Palette Picker Menu -->
+		<transition name="md-scrim">
+			<div
+				v-if="paletteMenuOpen"
+				class="md-palette-popover"
+				role="menu"
+				aria-label="Material You 主题色"
+				@click.stop
+			>
+				<div class="palette-menu-title md-label-large">主题配色</div>
+				<div class="palette-swatch-list">
+					<button
+						v-for="pal in palettes"
+						:key="pal.id"
+						type="button"
+						class="md-chip palette-chip"
+						:class="{ selected: currentPalette === pal.id }"
+						@click="selectPalette(pal.id)"
+					>
+						<span class="swatch-dot" :style="{ backgroundColor: pal.swatch }"></span>
+						<span>{{ pal.label }}</span>
+						<span v-if="currentPalette === pal.id" class="md-icon sm" aria-hidden="true">check</span>
+					</button>
 				</div>
 			</div>
-		</div>
+		</transition>
 
-		<!-- Mobile Navigation Overlay Drawer -->
-		<transition name="apple-drawer">
-			<div v-if="mobileMenuOpen" class="mobile-drawer-overlay" @click.self="mobileMenuOpen = false">
-				<div class="mobile-drawer-content">
+		<!-- Mobile Modal Navigation Drawer -->
+		<transition name="md-scrim">
+			<div
+				v-if="mobileMenuOpen"
+				class="md-drawer-scrim"
+				@click.self="mobileMenuOpen = false"
+			>
+				<aside class="md-nav-drawer" aria-label="移动端导航">
 					<div class="drawer-header">
-						<span class="drawer-title">Newsroom Menu</span>
-						<button class="drawer-close-btn" @click="mobileMenuOpen = false">✕</button>
+						<div class="drawer-brand">
+							<img
+								src="https://avatars.githubusercontent.com/u/163746181"
+								alt="Glowingstone"
+								class="drawer-avatar"
+							/>
+							<span class="md-title-large drawer-name">Glowingstone</span>
+						</div>
+						<button
+							class="md-icon-btn"
+							type="button"
+							aria-label="关闭导航菜单"
+							@click="mobileMenuOpen = false"
+						>
+							<span class="md-icon" aria-hidden="true">close</span>
+						</button>
 					</div>
-					<nav class="mobile-nav-list">
+
+					<div class="drawer-search-wrap">
+						<div class="md-search-bar drawer-search-bar">
+							<span class="md-icon sm" aria-hidden="true">search</span>
+							<input
+								v-model="searchQuery"
+								type="text"
+								placeholder="搜索文章..."
+								@keydown.enter="handleSearch"
+							/>
+						</div>
+					</div>
+
+					<hr class="md-divider" />
+
+					<nav class="drawer-list">
 						<router-link
 							v-for="item in navItems"
 							:key="'m-' + item.path"
 							:to="item.path"
-							class="mobile-nav-item"
+							class="drawer-item md-state-layer"
 							:class="{ active: isRouteActive(item.path) }"
 							@click="mobileMenuOpen = false"
 						>
-							{{ item.name }}
+							<span
+								class="md-icon"
+								:class="{ filled: isRouteActive(item.path) }"
+								aria-hidden="true"
+							>
+								{{ item.icon }}
+							</span>
+							<span class="md-label-large">{{ item.name }}</span>
 						</router-link>
 					</nav>
-					<div class="drawer-search">
+				</aside>
+			</div>
+		</transition>
+
+		<!-- M3 Search Overlay Modal -->
+		<transition name="md-scrim">
+			<div
+				v-if="searchModalOpen"
+				class="md-search-scrim"
+				@click.self="searchModalOpen = false"
+			>
+				<div class="md-search-dialog">
+					<div class="md-search-bar modal-search-bar">
+						<span class="md-icon" aria-hidden="true">search</span>
 						<input
+							ref="modalSearchInput"
 							v-model="searchQuery"
 							type="text"
-							placeholder="Search Newsroom..."
-							class="mobile-search-input"
+							placeholder="搜索文章标题、摘要或关键词..."
 							@keydown.enter="handleSearch"
+							@keydown.esc="searchModalOpen = false"
 						/>
+						<button
+							v-if="searchQuery"
+							class="md-icon-btn"
+							type="button"
+							aria-label="清空"
+							@click="searchQuery = ''"
+						>
+							<span class="md-icon sm" aria-hidden="true">close</span>
+						</button>
+						<button
+							class="md-icon-btn"
+							type="button"
+							aria-label="关闭搜索"
+							@click="searchModalOpen = false"
+						>
+							<span class="md-icon" aria-hidden="true">close</span>
+						</button>
+					</div>
+					<div class="search-hint md-body-small">
+						按 Enter 跳转到文章归档搜索结果，按 Esc 关闭
 					</div>
 				</div>
 			</div>
 		</transition>
-	</header>
+	</div>
 </template>
 
 <script>
+import { useMaterialTheme } from '@/utils/theme';
+
 export default {
-	name: 'Nav',
+	name: 'AppNav',
+	setup() {
+		const {
+			palettes,
+			currentPalette,
+			currentMode,
+			setPalette,
+			toggleMode,
+			isEffectiveDark,
+		} = useMaterialTheme();
+
+		return {
+			palettes,
+			currentPalette,
+			currentMode,
+			setPalette,
+			toggleMode,
+			isEffectiveDark,
+		};
+	},
 	data() {
 		return {
 			isScrolled: false,
 			mobileMenuOpen: false,
+			searchModalOpen: false,
+			paletteMenuOpen: false,
 			searchQuery: '',
+			systemDark: typeof window !== 'undefined' &&
+				window.matchMedia &&
+				window.matchMedia('(prefers-color-scheme: dark)').matches,
+			mediaQuery: null,
 			navItems: [
-				{ path: '/', name: '首页' },
-				{ path: '/archive', name: '文章' },
-				{ path: '/gallery', name: '画廊' },
-				{ path: '/friends', name: '友链' },
-				{ path: '/about', name: '关于' },
-				{ path: '/announcement', name: '声明' },
+				{ path: '/', name: '首页', icon: 'home' },
+				{ path: '/archive', name: '文章', icon: 'article' },
+				{ path: '/projects', name: '项目', icon: 'code' },
+				{ path: '/gallery', name: '画廊', icon: 'photo_library' },
+				{ path: '/about', name: '关于', icon: 'person' },
+				{ path: '/announcement', name: '声明', icon: 'campaign' },
 			],
 		};
 	},
+	computed: {
+		darkModeActive() {
+			if (this.currentMode === 'dark') return true;
+			if (this.currentMode === 'light') return false;
+			return this.systemDark;
+		},
+	},
 	mounted() {
 		window.addEventListener('scroll', this.handleScroll, { passive: true });
+		document.addEventListener('click', this.closePaletteMenu);
+		if (window.matchMedia) {
+			this.mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+			if (this.mediaQuery.addEventListener) {
+				this.mediaQuery.addEventListener('change', this.onSystemThemeChange);
+			}
+		}
 	},
 	beforeUnmount() {
 		window.removeEventListener('scroll', this.handleScroll);
+		document.removeEventListener('click', this.closePaletteMenu);
+		if (this.mediaQuery && this.mediaQuery.removeEventListener) {
+			this.mediaQuery.removeEventListener('change', this.onSystemThemeChange);
+		}
 	},
 	methods: {
+		onSystemThemeChange(e) {
+			this.systemDark = e.matches;
+		},
+		closePaletteMenu() {
+			this.paletteMenuOpen = false;
+		},
+		selectPalette(id) {
+			this.setPalette(id);
+			this.paletteMenuOpen = false;
+		},
+		handleToggleMode() {
+			this.toggleMode();
+		},
 		handleScroll() {
-			this.isScrolled = window.scrollY > 20;
+			this.isScrolled = window.scrollY > 12;
 		},
 		isRouteActive(path) {
 			if (path === '/') {
@@ -139,317 +344,341 @@ export default {
 			}
 			return this.$route.path.startsWith(path);
 		},
-		focusSearch() {
-			if (this.$refs.searchInput) {
-				this.$refs.searchInput.focus();
-			}
+		openSearchModal() {
+			this.paletteMenuOpen = false;
+			this.searchModalOpen = true;
+			this.$nextTick(() => {
+				if (this.$refs.modalSearchInput) {
+					this.$refs.modalSearchInput.focus();
+				}
+			});
 		},
 		handleSearch() {
 			if (this.searchQuery.trim()) {
 				this.$router.push({
 					path: '/archive',
-					query: { q: this.searchQuery.trim() }
+					query: { q: this.searchQuery.trim() },
 				});
 				this.mobileMenuOpen = false;
+				this.searchModalOpen = false;
 			}
-		}
+		},
 	},
 };
 </script>
 
 <style scoped>
-.apple-header-wrapper {
+/* Desktop Navigation Rail (Seamless Tonal Surface) */
+.md-nav-rail {
 	position: fixed;
 	top: 0;
 	left: 0;
-	width: 100%;
+	width: var(--md-rail-width, 88px);
+	height: 100vh;
+	background-color: var(--md-sys-color-surface-container);
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	padding: 16px 0 20px;
+	gap: 16px;
 	z-index: 1000;
-	transition: all 0.25s ease;
+	overflow-y: auto;
 }
 
-/* 1. Global Nav (Apple Dark Nav Bar) */
-.apple-global-nav {
-	width: 100%;
-	height: var(--apple-nav-height, 52px);
-	background: rgba(22, 22, 23, 0.92);
-	backdrop-filter: saturate(180%) blur(20px);
-	-webkit-backdrop-filter: saturate(180%) blur(20px);
-	color: #ffffff;
+.rail-top {
 	display: flex;
+	flex-direction: column;
 	align-items: center;
-	border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+	gap: 14px;
 }
 
-.global-nav-container {
-	max-width: var(--apple-max-width, 1240px);
+.rail-avatar-link {
+	display: block;
+	width: 44px;
+	height: 44px;
+	border-radius: var(--md-shape-full);
+	overflow: hidden;
+	transition: transform var(--md-duration-short) var(--md-easing-emphasized);
+}
+
+.rail-avatar-link:hover {
+	transform: scale(1.06);
+}
+
+.rail-avatar {
 	width: 100%;
-	margin: 0 auto;
-	padding: 0 24px;
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
+	height: 100%;
+	object-fit: cover;
+	display: block;
 }
 
-.global-logo {
+.rail-destinations {
 	display: flex;
+	flex-direction: column;
 	align-items: center;
 	gap: 8px;
-	color: #f5f5f7;
-	opacity: 0.9;
-	transition: opacity 0.15s ease;
-	font-weight: 500;
-	font-size: 14px;
-}
-
-.global-logo:hover {
-	opacity: 1;
-	color: #ffffff;
-}
-
-.apple-icon {
-	fill: currentColor;
-}
-
-.logo-text {
-	letter-spacing: -0.01em;
-}
-
-.global-menu {
-	display: flex;
-	align-items: center;
-	gap: 28px;
-}
-
-.global-nav-link {
-	color: #d2d2d7;
-	font-size: 13px;
-	font-weight: 400;
-	letter-spacing: -0.01em;
-	transition: color 0.15s ease;
-}
-
-.global-nav-link:hover,
-.global-nav-link.active {
-	color: #ffffff;
-}
-
-.mobile-menu-btn {
-	display: none;
-	background: none;
-	border: none;
-	color: #d2d2d7;
-	cursor: pointer;
-	padding: 6px;
-}
-
-/* 2. Apple Newsroom Sub-Header */
-.apple-newsroom-subnav {
 	width: 100%;
-	height: var(--apple-subnav-height, 56px);
-	background: rgba(255, 255, 255, 0.88);
-	backdrop-filter: saturate(180%) blur(20px);
-	-webkit-backdrop-filter: saturate(180%) blur(20px);
-	border-bottom: 1px solid var(--apple-border, #e5e5ea);
+	flex: 1;
+}
+
+.rail-item {
 	display: flex;
+	flex-direction: column;
 	align-items: center;
-	transition: box-shadow 0.25s ease, background-color 0.25s ease;
-}
-
-.apple-header-wrapper.scrolled .apple-newsroom-subnav {
-	box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
-	background: rgba(255, 255, 255, 0.94);
-}
-
-.subnav-container {
-	max-width: var(--apple-max-width, 1240px);
+	gap: 4px;
 	width: 100%;
-	margin: 0 auto;
-	padding: 0 24px;
+	color: var(--md-sys-color-on-surface-variant);
+	text-decoration: none;
+	padding: 2px 0;
+}
+
+.rail-indicator {
+	width: 56px;
+	height: 32px;
+	border-radius: var(--md-shape-full);
 	display: flex;
 	align-items: center;
-	justify-content: space-between;
+	justify-content: center;
+	color: inherit;
+	transition: background-color var(--md-duration-short) var(--md-easing-emphasized),
+		color var(--md-duration-short) var(--md-easing-emphasized),
+		transform var(--md-duration-short) var(--md-easing-emphasized);
 }
 
-.newsroom-title {
-	font-size: 24px;
-	font-weight: 700;
-	color: var(--apple-text-primary, #1d1d1f);
-	letter-spacing: -0.02em;
-	transition: opacity 0.15s ease;
+.rail-item.active .rail-indicator {
+	background-color: var(--md-sys-color-secondary-container);
+	color: var(--md-sys-color-on-secondary-container);
 }
 
-.newsroom-title:hover {
-	opacity: 0.8;
+.rail-item.active .rail-label {
+	color: var(--md-sys-color-on-surface);
+	font-weight: 600;
 }
 
-.subnav-actions {
+.rail-label {
+	color: var(--md-sys-color-on-surface-variant);
+}
+
+.rail-bottom {
 	display: flex;
+	flex-direction: column;
 	align-items: center;
-	gap: 24px;
+	gap: 6px;
+	margin-top: auto;
+	padding-top: 8px;
 }
 
-.subnav-categories {
+/* Material You Palette Popover */
+.md-palette-popover {
+	position: fixed;
+	bottom: 24px;
+	left: calc(var(--md-rail-width, 88px) + 12px);
+	background-color: var(--md-sys-color-surface-container-high);
+	color: var(--md-sys-color-on-surface);
+	border-radius: var(--md-shape-lg, 16px);
+	box-shadow: var(--md-elevation-3);
+	padding: 16px;
+	z-index: 2050;
+	min-width: 220px;
+}
+
+.palette-menu-title {
+	color: var(--md-sys-color-on-surface);
+	margin-bottom: 12px;
+}
+
+.palette-swatch-list {
 	display: flex;
-	align-items: center;
-	gap: 18px;
-}
-
-.subnav-cat-link {
-	font-size: 13px;
-	color: var(--apple-text-secondary, #86868b);
-	font-weight: 400;
-	transition: color 0.15s ease;
-}
-
-.subnav-cat-link:hover {
-	color: var(--apple-text-primary, #1d1d1f);
-}
-
-/* Search Capsule */
-.search-capsule {
-	display: flex;
-	align-items: center;
+	flex-direction: column;
 	gap: 8px;
-	background: #f5f5f7;
-	border-radius: var(--apple-radius-pill, 980px);
-	padding: 6px 14px;
-	transition: background-color 0.2s ease, width 0.2s ease, box-shadow 0.2s ease;
-	border: 1px solid transparent;
 }
 
-.search-capsule:focus-within {
-	background: #ffffff;
-	border-color: #d2d2d7;
-	box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.15);
+.palette-chip {
+	width: 100%;
+	justify-content: flex-start;
 }
 
-.search-icon {
-	color: #86868b;
+.swatch-dot {
+	width: 14px;
+	height: 14px;
+	border-radius: 50%;
 	flex-shrink: 0;
 }
 
-.search-input {
-	border: none;
-	background: transparent;
-	font-size: 13px;
-	color: var(--apple-text-primary, #1d1d1f);
-	outline: none;
-	width: 120px;
-	transition: width 0.2s ease;
-}
-
-.search-capsule:focus-within .search-input {
-	width: 160px;
-}
-
-.search-input::placeholder {
-	color: #86868b;
-}
-
-/* Mobile Drawer Overlay */
-.mobile-drawer-overlay {
+/* Mobile Top App Bar (< 960px) */
+.md-top-app-bar {
+	display: none;
 	position: fixed;
 	top: 0;
 	left: 0;
-	width: 100vw;
-	height: 100vh;
-	background: rgba(0, 0, 0, 0.4);
-	backdrop-filter: blur(8px);
-	z-index: 2000;
-	display: flex;
-	justify-content: flex-end;
+	width: 100%;
+	height: var(--md-topbar-height, 64px);
+	padding: 0 12px;
+	background-color: var(--md-sys-color-surface);
+	color: var(--md-sys-color-on-surface);
+	align-items: center;
+	justify-content: space-between;
+	z-index: 1000;
+	transition: background-color var(--md-duration-short) var(--md-easing-standard),
+		box-shadow var(--md-duration-short) var(--md-easing-standard);
 }
 
-.mobile-drawer-content {
-	width: 80%;
-	max-width: 320px;
+.md-top-app-bar.scrolled {
+	background-color: var(--md-sys-color-surface-container);
+	box-shadow: var(--md-elevation-2);
+}
+
+.topbar-leading {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.topbar-title {
+	color: var(--md-sys-color-on-surface);
+	font-weight: 500;
+}
+
+.topbar-actions {
+	display: flex;
+	align-items: center;
+	gap: 2px;
+}
+
+/* Modal Navigation Drawer */
+.md-drawer-scrim {
+	position: fixed;
+	inset: 0;
+	background-color: rgba(0, 0, 0, 0.45);
+	z-index: 2000;
+	display: flex;
+	justify-content: flex-start;
+}
+
+.md-nav-drawer {
+	width: 82vw;
+	max-width: 360px;
 	height: 100%;
-	background: #ffffff;
-	padding: 24px;
+	background-color: var(--md-sys-color-surface-container-low);
+	color: var(--md-sys-color-on-surface);
+	border-radius: 0 var(--md-shape-lg) var(--md-shape-lg) 0;
+	box-shadow: var(--md-elevation-3);
+	padding: 16px 12px 24px;
 	display: flex;
 	flex-direction: column;
-	gap: 20px;
-	box-shadow: -4px 0 24px rgba(0, 0, 0, 0.1);
+	gap: 12px;
+	overflow-y: auto;
 }
 
 .drawer-header {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	padding-bottom: 12px;
-	border-bottom: 1px solid #e5e5ea;
+	padding: 4px 8px 8px;
 }
 
-.drawer-title {
-	font-size: 18px;
-	font-weight: 700;
-	color: #1d1d1f;
+.drawer-brand {
+	display: flex;
+	align-items: center;
+	gap: 12px;
 }
 
-.drawer-close-btn {
-	background: none;
-	border: none;
-	font-size: 18px;
-	color: #86868b;
-	cursor: pointer;
+.drawer-avatar {
+	width: 40px;
+	height: 40px;
+	border-radius: var(--md-shape-full);
+	object-fit: cover;
 }
 
-.mobile-nav-list {
+.drawer-name {
+	color: var(--md-sys-color-on-surface);
+}
+
+.drawer-search-wrap {
+	padding: 0 4px;
+}
+
+.drawer-search-bar {
+	height: 46px;
+}
+
+.drawer-list {
 	display: flex;
 	flex-direction: column;
-	gap: 16px;
+	gap: 4px;
 }
 
-.mobile-nav-item {
-	font-size: 16px;
-	font-weight: 500;
-	color: #1d1d1f;
-	padding: 8px 0;
+.drawer-item {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	height: 56px;
+	padding: 0 24px 0 16px;
+	border-radius: var(--md-shape-full);
+	color: var(--md-sys-color-on-surface-variant);
+	text-decoration: none;
+	transition: background-color var(--md-duration-short) var(--md-easing-standard),
+		color var(--md-duration-short) var(--md-easing-standard);
 }
 
-.mobile-nav-item.active {
-	color: var(--apple-accent, #0071e3);
+.drawer-item.active {
+	background-color: var(--md-sys-color-secondary-container);
+	color: var(--md-sys-color-on-secondary-container);
 }
 
-.mobile-search-input {
+/* Search Modal Overlay */
+.md-search-scrim {
+	position: fixed;
+	inset: 0;
+	background-color: rgba(0, 0, 0, 0.45);
+	backdrop-filter: blur(4px);
+	z-index: 2100;
+	display: flex;
+	align-items: flex-start;
+	justify-content: center;
+	padding: 80px 16px 16px;
+}
+
+.md-search-dialog {
 	width: 100%;
-	padding: 10px 14px;
-	border-radius: 980px;
-	border: 1px solid #e5e5ea;
-	background: #f5f5f7;
-	font-size: 14px;
-	outline: none;
+	max-width: 600px;
+	background-color: var(--md-sys-color-surface-container-high);
+	border-radius: var(--md-shape-xl);
+	box-shadow: var(--md-elevation-4);
+	padding: 12px;
 }
 
-.apple-drawer-enter-active,
-.apple-drawer-leave-active {
-	transition: opacity 0.25s ease, transform 0.25s ease;
+.modal-search-bar {
+	background-color: var(--md-sys-color-surface-container-highest);
 }
 
-.apple-drawer-enter-from,
-.apple-drawer-leave-to {
+.search-hint {
+	padding: 8px 16px 4px;
+	color: var(--md-sys-color-on-surface-variant);
+}
+
+.md-scrim-enter-active,
+.md-scrim-leave-active {
+	transition: opacity var(--md-duration-short) var(--md-easing-standard);
+}
+
+.md-scrim-enter-from,
+.md-scrim-leave-to {
 	opacity: 0;
-	transform: translateX(100%);
 }
 
-@media screen and (max-width: 860px) {
-	.global-menu {
+@media screen and (max-width: 959px) {
+	.md-nav-rail {
 		display: none;
 	}
-	.mobile-menu-btn {
-		display: block;
+	.md-top-app-bar {
+		display: flex;
 	}
-	.subnav-categories {
-		display: none;
-	}
-	.search-capsule {
-		padding: 5px 10px;
-	}
-	.search-input {
-		width: 100px;
-	}
-	.search-capsule:focus-within .search-input {
-		width: 120px;
+	.md-palette-popover {
+		top: calc(var(--md-topbar-height, 64px) + 8px);
+		bottom: auto;
+		left: auto;
+		right: 16px;
 	}
 }
 </style>

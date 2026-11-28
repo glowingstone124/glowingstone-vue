@@ -1,27 +1,24 @@
 <template>
-	<div class="apple-journals-section">
-		<!-- Section Header -->
-		<div class="journals-header">
-			<span class="apple-badge">QUICK READS &amp; NOTES</span>
-			<h2 class="journals-heading">小记与便签</h2>
-			<p class="journals-subheading">碎片化的技术思考、阅读笔记与即刻闪念（共 {{ journals.length }} 则）。</p>
-		</div>
+	<div class="md-journals-section">
+		<header class="journals-header">
+			<h2 class="md-headline-medium journals-heading">小记与便签</h2>
+			<span class="md-assist-chip secondary">{{ journals.length }} 则</span>
+		</header>
 
-		<!-- Apple Notes Grid -->
 		<div class="journals-grid">
 			<article
 				v-for="journal in journals"
 				:key="journal.id"
-				class="apple-note-card"
+				class="md-note-card md-card-tonal interactive md-card-interactive md-state-layer"
 			>
 				<div class="note-top-bar">
-					<span class="note-pill">#{{ String(journal.id).padStart(2, '0') }}</span>
-					<span class="note-time">{{ journal.time }}</span>
+					<span class="md-assist-chip primary">#{{ String(journal.id).padStart(2, '0') }}</span>
+					<span class="md-label-small note-time">{{ journal.time }}</span>
 				</div>
 
-				<h3 class="note-title">{{ journal.title }}</h3>
+				<h3 class="md-title-large note-title">{{ journal.title }}</h3>
 
-				<div class="note-content" v-html="journal.content"></div>
+				<div class="note-content md-body-medium" v-html="journal.content"></div>
 			</article>
 		</div>
 	</div>
@@ -32,7 +29,7 @@ import { marked } from 'marked';
 import fm from 'front-matter';
 
 export default {
-	name: 'Journals',
+	name: 'JournalsSection',
 	data() {
 		return {
 			journals: [],
@@ -68,89 +65,59 @@ export default {
 </script>
 
 <style scoped>
-.apple-journals-section {
+.md-journals-section {
 	width: 100%;
-	padding: 24px 0 0;
+	padding: 8px 0 0;
 }
 
 .journals-header {
-	margin-bottom: 28px;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin-bottom: 18px;
 }
 
 .journals-heading {
-	font-size: 32px;
-	font-weight: 700;
-	color: #1d1d1f;
-	margin: 8px 0 10px;
-	letter-spacing: -0.02em;
-}
-
-.journals-subheading {
-	font-size: 16px;
-	color: #86868b;
-	margin: 0;
+	color: var(--md-sys-color-on-surface);
 }
 
 .journals-grid {
 	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-	gap: 24px;
+	grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+	gap: 20px;
 }
 
-.apple-note-card {
-	background: #ffffff;
-	border: 1px solid rgba(0, 0, 0, 0.08);
-	border-radius: var(--apple-radius-card, 24px);
-	padding: 28px 24px;
-	box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
+.md-note-card {
+	padding: 24px;
+	border-radius: var(--md-shape-card, 24px);
 	display: flex;
 	flex-direction: column;
-	transition: transform 0.25s ease, box-shadow 0.25s ease;
-}
-
-.apple-note-card:hover {
-	transform: translateY(-4px);
-	box-shadow: 0 12px 28px rgba(0, 0, 0, 0.08);
+	gap: 12px;
 }
 
 .note-top-bar {
 	display: flex;
 	justify-content: space-between;
 	align-items: center;
-	margin-bottom: 14px;
-}
-
-.note-pill {
-	font-size: 11px;
-	font-weight: 700;
-	padding: 3px 10px;
-	border-radius: 980px;
-	background: #f5f5f7;
-	color: #1d1d1f;
 }
 
 .note-time {
-	font-size: 12px;
-	color: #86868b;
+	color: var(--md-sys-color-on-surface-variant);
 }
 
 .note-title {
-	font-size: 18px;
-	font-weight: 700;
-	color: #1d1d1f;
-	margin: 0 0 12px;
-	letter-spacing: -0.01em;
+	color: var(--md-sys-color-on-surface);
+	margin: 0;
 }
 
 :deep(.note-content) {
-	font-size: 14px;
-	line-height: 1.65;
-	color: #515154;
+	color: var(--md-sys-color-on-surface-variant);
 	flex: 1;
 }
 
 :deep(.note-content p) {
 	margin: 0 0 10px;
+	color: var(--md-sys-color-on-surface-variant);
 }
 
 :deep(.note-content p:last-child) {

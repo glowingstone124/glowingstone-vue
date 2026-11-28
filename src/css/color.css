@@ -1,3 +1,1 @@
-:root {
-    --background: #0a0a0a;
-}
+/* Theme colors are managed in material.css via --md-sys-color-* tokens. */
