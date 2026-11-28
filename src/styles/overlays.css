@@ -1,0 +1,282 @@
+/* Modern Native Top-Layer Overlays: <dialog>, [popover], Swipeable Navigation Drawer */
+
+/* 1. Modal <dialog> Scroll Containment & Top-Layer Entry/Exit Animations */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+dialog.md-dialog-surface {
+  border: none;
+  padding: 0;
+  margin: auto;
+  max-inline-size: min(92dvw, 560px);
+  max-block-size: 88dvh;
+  background-color: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface);
+  border-radius: var(--md-shape-xl, 28px);
+  box-shadow: var(--md-elevation-4);
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 240ms;
+  transition-timing-function: var(--md-easing-emphasized);
+  transition-behavior: allow-discrete;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.md-dialog-surface {
+    transform: scale(0.95) translateY(8px);
+  }
+}
+
+dialog.md-dialog-surface[open]:not([data-closing]) {
+  opacity: 1;
+}
+
+@starting-style {
+  dialog.md-dialog-surface[open]:not([data-closing]) {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.md-dialog-surface[open]:not([data-closing]) {
+    transform: scale(1) translateY(0);
+  }
+
+  @starting-style {
+    dialog.md-dialog-surface[open]:not([data-closing]) {
+      transform: scale(0.95) translateY(8px);
+    }
+  }
+}
+
+dialog.md-dialog-surface::backdrop {
+  background-color: rgba(0, 0, 0, 0);
+  transition-property: background-color, backdrop-filter, display, overlay;
+  transition-duration: 240ms;
+  transition-timing-function: var(--md-easing-standard);
+  transition-behavior: allow-discrete;
+}
+
+dialog.md-dialog-surface[open]:not([data-closing])::backdrop {
+  background-color: rgba(0, 0, 0, 0.48);
+  backdrop-filter: blur(6px);
+}
+
+@starting-style {
+  dialog.md-dialog-surface[open]:not([data-closing])::backdrop {
+    background-color: rgba(0, 0, 0, 0);
+    backdrop-filter: blur(0px);
+  }
+}
+
+/* Search Modal Dialog */
+dialog.md-search-modal {
+  margin-block-start: 72px;
+  margin-inline: auto;
+  inline-size: min(92dvw, 620px);
+  padding: 16px;
+}
+
+/* Gallery Lightbox Modal Dialog */
+dialog.md-lightbox-modal {
+  max-inline-size: min(96dvw, 1120px);
+  max-block-size: 94dvh;
+  inline-size: 100%;
+  background-color: var(--md-sys-color-surface-container-low);
+  padding: 16px 20px 20px;
+}
+
+dialog.md-lightbox-modal[open]:not([data-closing])::backdrop {
+  background-color: rgba(8, 8, 12, 0.88);
+  backdrop-filter: blur(12px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.md-dialog-surface,
+  dialog.md-dialog-surface::backdrop {
+    transition-duration: 90ms;
+  }
+}
+
+/* 2. Native [popover] Appearance / Palette Menu with Anchor Positioning + Fallback */
+@supports not selector(:popover-open) {
+  [popover]:not(.\:popover-open) {
+    display: none;
+  }
+}
+
+[popover]:is(:popover-open, .\:popover-open).md-palette-popover {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.md-palette-popover {
+  border: 1px solid var(--md-sys-color-outline-variant);
+  background-color: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface);
+  border-radius: var(--md-shape-lg, 16px);
+  box-shadow: var(--md-elevation-3);
+  padding: 16px;
+  min-inline-size: 248px;
+  max-inline-size: calc(100dvw - 24px);
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 180ms;
+  transition-timing-function: var(--md-easing-emphasized);
+  transition-behavior: allow-discrete;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .md-palette-popover {
+    transform: scale(0.96);
+  }
+}
+
+.md-palette-popover:is(:popover-open, .\:popover-open) {
+  opacity: 1;
+}
+
+@starting-style {
+  .md-palette-popover:is(:popover-open, .\:popover-open) {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .md-palette-popover:is(:popover-open, .\:popover-open) {
+    transform: scale(1);
+  }
+
+  @starting-style {
+    .md-palette-popover:is(:popover-open, .\:popover-open) {
+      transform: scale(0.96);
+    }
+  }
+}
+
+@supports (position-area: block-end) {
+  [popover].md-palette-popover {
+    inset: auto;
+    margin: 6px;
+    position-area: block-end span-inline-end;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  }
+}
+
+@supports not (position-area: block-end) {
+  [popover].md-palette-popover {
+    position: fixed;
+    inset-block-end: 20px;
+    inset-inline-start: calc(var(--md-rail-width, 88px) + 12px);
+    inset-block-start: auto;
+    inset-inline-end: auto;
+    margin: 0;
+  }
+
+  @media screen and (max-width: 959px) {
+    [popover].md-palette-popover {
+      inset-block-start: calc(var(--md-topbar-height, 64px) + 8px);
+      inset-block-end: auto;
+      inset-inline-start: auto;
+      inset-inline-end: 16px;
+    }
+  }
+}
+
+/* 3. Swipeable Native Modal Navigation Drawer */
+dialog.md-drawer-dialog {
+  --drawer-width: min(20em, 80dvw, 100dvw - 24px);
+  --drawer-backdrop: 0;
+  inset: 0;
+  inline-size: auto;
+  block-size: auto;
+  max-inline-size: none;
+  max-block-size: none;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  overflow: visible;
+}
+
+dialog.md-drawer-dialog::backdrop {
+  background: #000;
+  opacity: calc(var(--drawer-backdrop) * 0.5);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.md-drawer-scroller {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--drawer-width) 100%;
+  overflow-x: scroll;
+  overscroll-behavior: none;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .md-drawer-scroller {
+    scroll-behavior: smooth;
+  }
+}
+
+.md-drawer-scroller::after {
+  content: "";
+  scroll-snap-align: end;
+  scroll-initial-target: nearest;
+}
+
+.md-drawer-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  block-size: 100svh;
+  background-color: var(--md-sys-color-surface-container-low);
+  color: var(--md-sys-color-on-surface);
+  border-radius: 0 var(--md-shape-lg) var(--md-shape-lg) 0;
+  box-shadow: var(--md-elevation-3);
+  padding: 16px 12px 24px;
+  overflow-y: auto;
+  scroll-snap-align: start;
+  scrollbar-width: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  dialog.md-drawer-dialog {
+    timeline-scope: --drawer-fade;
+    animation: fade-drawer-backdrop linear both;
+    animation-timeline: --drawer-fade;
+  }
+
+  .md-drawer-scroller {
+    scroll-timeline: --drawer-fade x;
+  }
+
+  @property --drawer-backdrop {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 0;
+  }
+
+  @keyframes fade-drawer-backdrop {
+    0% { --drawer-backdrop: 1; }
+    100% { --drawer-backdrop: 0; }
+  }
+}
+
+@media (forced-colors: active) {
+  dialog.md-dialog-surface,
+  .md-palette-popover,
+  .md-drawer-sheet {
+    border: 2px solid CanvasText;
+  }
+}

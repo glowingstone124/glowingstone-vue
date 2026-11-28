@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        var mode = localStorage.getItem('glowingstone_md_mode');
+        if (mode === 'light' || mode === 'dark') {
+          document.querySelector('meta[name="color-scheme"]').content = mode;
+          document.documentElement.setAttribute('data-md-mode', mode);
+        }
+        var pal = localStorage.getItem('glowingstone_md_palette');
+        if (pal === 'lavender' || pal === 'sage' || pal === 'ocean' || pal === 'terracotta') {
+          document.documentElement.setAttribute('data-md-palette', pal);
+        }
+      } catch (e) {}
+    </script>
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#FEF7FF" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#141218" />
+    <meta name="description" content="Glowingstone的博客 — JVM 虚拟机、系统级程序设计与开源探索" />
+    <meta name="keywords" content="技术 kotlin java rust jvm 系统编程 博客" />
+    <link rel="icon" href="https://avatars.githubusercontent.com/u/163746181" />
+    <title>Glowingstone</title>
+    <meta property="og:title" content="Glowingstone's Blog" />
+    <meta property="og:description" content="写点有意思的东西" />
+    <meta property="og:image" content="https://avatars.githubusercontent.com/u/163746181" />
+    <meta property="og:url" content="https://glowingstone.cn" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Roboto+Flex:opsz,wght@8..144,400;8..144,500;8..144,600;8..144,700&family=Roboto+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <noscript>
+      <strong>Glowingstone 博客需要启用 JavaScript 才能正常浏览。</strong>
+    </noscript>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
