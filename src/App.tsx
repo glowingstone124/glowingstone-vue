@@ -1,7 +1,6 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router';
 import { MaterialThemeProvider } from '@/lib/theme';
-import { initMaterialRipple } from '@/lib/ripple';
 import { initConditionalPolyfills } from '@/lib/polyfills';
 import { AppNav } from '@/components/AppNav';
 import { AppFooter } from '@/components/AppFooter';
@@ -90,7 +89,6 @@ export function AppShell() {
 export default function App() {
   useEffect(() => {
     initConditionalPolyfills();
-    return initMaterialRipple();
   }, []);
 
   return (

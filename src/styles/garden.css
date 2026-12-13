@@ -1,0 +1,125 @@
+:root {
+  --md-max-width: 1136px;
+  --md-topbar-height: 76px;
+  --sun: #ffda43;
+  --line: color-mix(in srgb, var(--md-sys-color-on-surface) 13%, transparent);
+}
+
+html[data-md-palette="sage"] {
+  --md-sys-color-primary: light-dark(#24784a, #93dc97);
+  --md-sys-color-primary-container: light-dark(#e1f3d7, #24452e);
+  --md-sys-color-secondary-container: light-dark(#fff1b2, #544621);
+}
+
+.md-top-app-bar {
+  padding-inline: max(24px, (100% - var(--md-max-width)) / 2 + 24px);
+  background: color-mix(in srgb, var(--md-sys-color-surface) 92%, transparent);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--line);
+  box-shadow: none;
+}
+
+.topbar-title, .intro-links, .intro-links a, .calendar header, .calendar h2,
+.calendar header a, .calendar footer, .legend {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.topbar-title { font-size: 20px; font-weight: 700; letter-spacing: -.8px; }
+.site-nav { display: flex; gap: clamp(22px, 2.8vw, 46px); }
+.site-nav a { color: inherit; font-size: 15px; font-weight: 550; position: relative; }
+.site-nav a:hover, .site-nav a[aria-current] { color: var(--md-sys-color-primary); }
+.site-nav [aria-current]::after {
+  content: "";
+  position: absolute;
+  inset: auto 2px -9px;
+  height: 4px;
+  border-radius: 5px;
+  background: var(--sun);
+}
+
+.intro p { font-size: 17px; line-height: 1.9; }
+.intro-links { margin-top: 24px; gap: 14px; }
+.intro-links a {
+  justify-content: center;
+  color: inherit;
+  border: 1px solid var(--line);
+  padding: 0 22px;
+  height: 48px;
+  border-radius: var(--md-shape-card);
+  font-size: 15px;
+  font-weight: 650;
+
+}
+.intro-links a:first-child { background: var(--sun); color: #162f23; border-color: transparent; }
+
+.calendar {
+  background: var(--md-sys-color-surface-container-lowest);
+  border: 1px solid var(--line);
+  border-radius: var(--md-shape-card);
+  padding: 25px 30px 22px;
+
+}
+.calendar header, .calendar footer { justify-content: space-between; }
+.calendar h2 { font-size: 22px; letter-spacing: -.04em; }
+.calendar header a { font-size: 14px; font-weight: 550; gap: 5px; }
+.calendar header a:hover { text-decoration: underline; }
+.calendar-scroll { overflow-x: auto; scrollbar-width: thin; margin: 18px -4px 13px; }
+.year {
+  display: grid;
+  min-width: 730px;
+  padding: 0 4px 4px 32px;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--md-sys-color-on-surface-variant);
+  align-items: center;
+}
+.year span { width: max-content; white-space: nowrap; line-height: 1; margin-bottom: 6px; }
+.year .weekday { grid-column: 1; transform: translateX(-28px); margin: 0; }
+.calendar i { display: block; aspect-ratio: 1; border-radius: 3px; background: light-dark(#e5e9e5,#27362c); }
+.calendar [data-level="1"] { background: #fce16a; }
+.calendar [data-level="2"] { background: #acd968; }
+.calendar [data-level="3"] { background: #55b76b; }
+.calendar [data-level="4"] { background: #20804d; }
+.year i:hover { outline: 2px solid var(--md-sys-color-on-surface); outline-offset: 1px; }
+.calendar footer { font-size: 14px; color: var(--md-sys-color-on-surface-variant); }
+.calendar b { color: var(--md-sys-color-primary); font-size: 17px; }
+.calendar small { margin-left: 12px; }
+.legend { gap: 5px; font-size: 12px; }
+.legend i { width: 13px; }
+.md-home .section-heading { font-size: 24px; font-weight: 700; }
+
+@media (min-width: 960px) {
+  .topbar-leading button { display: none; }
+}
+@media (max-width: 959px) {
+  :root { --md-topbar-height: 64px; }
+  .site-nav { display: none; }
+  .md-top-app-bar { padding-inline: 8px; }
+  .intro p { font-size: 15px; }
+}
+@media (max-width: 740px) {
+  .hello { font-size: 19px; }
+  .intro p { font-size: clamp(12px, 3.65vw, 16px); }
+  .intro-links { justify-content: center; margin-top: 18px; gap: 10px; }
+  .intro-links a { font-size: 14px; padding: 0 15px; height: 43px; gap: 6px; }
+  .md-home .page-container { padding-inline: 16px; }
+  .calendar { padding: 16px; margin-bottom: 32px; }
+  .calendar h2 { font-size: 17px; gap: 6px; }
+  .calendar header a, .calendar footer { font-size: 12px; }
+  .calendar small { display: block; margin: 0; }
+  .legend { gap: 3px; }
+  .legend i { width: 10px; }
+  .topbar-leading, .topbar-actions { gap: 0; }
+  .topbar-title { font-size: 17px; }
+}
+@media (max-width: 380px) {
+  .calendar header a { font-size: 0; }
+  .intro-links a { padding: 0 10px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .intro-copy, .calendar { animation: emerge 420ms var(--spring) backwards; }
+  .calendar { animation-delay: .16s; }
+}
+@keyframes emerge { from { opacity: 0; transform: translateY(12px); } }

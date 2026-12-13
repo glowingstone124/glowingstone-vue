@@ -1,4 +1,5 @@
 ---
+date: "2024-10-22"
 title: 与Koishi-Qwen对话
 
 abstract: 关于CompletableFuture

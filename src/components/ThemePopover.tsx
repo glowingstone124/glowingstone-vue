@@ -35,7 +35,7 @@ export function ThemePopover({ buttonLabel = '切换主题配色与显示模式'
 
       <div id={popoverId} popover="auto" className="md-palette-popover">
         <div>
-          <div className="palette-section-title md-label-large">Material You 配色</div>
+          <div className="palette-section-title md-label-large">强调色</div>
           <div className="palette-swatch-list">
             {palettes.map((pal) => {
               const selected = palette === pal.id;

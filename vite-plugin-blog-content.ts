@@ -26,14 +26,6 @@ interface RawArticleMeta {
   readingMinutes: number;
 }
 
-interface RawJournalEntry {
-  id: number;
-  filename: string;
-  title: string;
-  time: string;
-  body: string;
-}
-
 function mapCategory(code: unknown): { code: number; label: RawArticleMeta['category'] } {
   switch (Number(code)) {
     case 1:
@@ -72,6 +64,15 @@ function computeWordCount(markdownBody: string): number {
   return markdownBody.replace(/[\s\p{P}]/gu, '').length;
 }
 
+// The publisher writes Chinese dates. YAML can also parse an unquoted ISO date as a Date.
+function articleDate(value: unknown): string {
+  if (value instanceof Date) return value.toISOString().slice(0, 10);
+  if (typeof value !== 'string') return '';
+  return value.trim().replace(/^(\d{4})年(\d{1,2})月(\d{1,2})日$/, (_, year, month, day) =>
+    [year, month.padStart(2, '0'), day.padStart(2, '0')].join('-'),
+  );
+}
+
 function readAllArticles(rootDir: string): Array<{ meta: RawArticleMeta; body: string }> {
   const publicDir = path.join(rootDir, 'public');
   const articlesDir = path.join(publicDir, 'articles');
@@ -103,38 +104,12 @@ function readAllArticles(rootDir: string): Array<{ meta: RawArticleMeta; body: s
       categoryCode: code,
       category: label,
       aiGenerated: Boolean(data.ai_generated),
-      date: typeof data.date === 'string' && data.date.trim() ? data.date.trim() : '2026年10月',
+      date: articleDate(data.date),
       wordCount,
       readingMinutes: Math.max(1, Math.ceil(wordCount / 400)),
     };
 
     return { meta, body };
-  });
-}
-
-function readAllJournals(rootDir: string): RawJournalEntry[] {
-  const journalsDir = path.join(rootDir, 'public', 'journals');
-  if (!fs.existsSync(journalsDir)) return [];
-
-  const entries = fs
-    .readdirSync(journalsDir, { withFileTypes: true })
-    .filter((entry) => entry.isFile() && entry.name.endsWith('.md'))
-    .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
-
-  return entries.map((entry, idx) => {
-    const filePath = path.join(journalsDir, entry.name);
-    const raw = fs.readFileSync(filePath, 'utf-8');
-    const parsed = matter(raw);
-    const data = parsed.data as Record<string, unknown>;
-    const numericId = Number.parseInt(entry.name.replace(/\.md$/i, ''), 10);
-
-    return {
-      id: Number.isFinite(numericId) ? numericId : idx + 1,
-      filename: entry.name,
-      title: typeof data.title === 'string' && data.title.trim() ? data.title.trim() : '便签',
-      time: typeof data.time === 'string' && data.time.trim() ? data.time.trim() : '2026年',
-      body: parsed.content ?? '',
-    };
   });
 }
 
@@ -155,12 +130,10 @@ export function blogContentPlugin(): Plugin {
     load(id) {
       if (id === RESOLVED_MANIFEST_ID) {
         const articles = readAllArticles(rootDir);
-        const withCovers = articles.filter((a) => a.meta.hasCustomCover).map((a) => a.meta);
-        const withoutCovers = articles.filter((a) => !a.meta.hasCustomCover).map((a) => a.meta);
-        const articlesMeta = [...withCovers, ...withoutCovers];
-        const journals = readAllJournals(rootDir);
+        const articlesMeta = articles.map(article => article.meta)
+          .sort((a, b) => b.date.localeCompare(a.date));
 
-        return `export const articlesMeta = ${JSON.stringify(articlesMeta)};\nexport const journals = ${JSON.stringify(journals)};\n`;
+        return `export const articlesMeta = ${JSON.stringify(articlesMeta)};\n`;
       }
 
       if (id === RESOLVED_LOADERS_ID) {
@@ -185,14 +158,12 @@ export function blogContentPlugin(): Plugin {
     },
     configureServer(server: ViteDevServer) {
       const articlesDir = path.join(rootDir, 'public', 'articles');
-      const journalsDir = path.join(rootDir, 'public', 'journals');
-
-      server.watcher.add([articlesDir, journalsDir]);
+      server.watcher.add(articlesDir);
 
       const invalidateIfBlogFile = (changedPath: string) => {
         if (!changedPath.endsWith('.md')) return;
         const normalized = path.normalize(changedPath);
-        if (!normalized.startsWith(articlesDir) && !normalized.startsWith(journalsDir)) return;
+        if (!normalized.startsWith(articlesDir)) return;
 
         const manifestMod = server.moduleGraph.getModuleById(RESOLVED_MANIFEST_ID);
         if (manifestMod) server.moduleGraph.invalidateModule(manifestMod);
@@ -200,11 +171,9 @@ export function blogContentPlugin(): Plugin {
         const loadersMod = server.moduleGraph.getModuleById(RESOLVED_LOADERS_ID);
         if (loadersMod) server.moduleGraph.invalidateModule(loadersMod);
 
-        if (normalized.startsWith(articlesDir)) {
-          const filename = path.basename(normalized);
-          const articleMod = server.moduleGraph.getModuleById(RESOLVED_ARTICLE_PREFIX + filename);
-          if (articleMod) server.moduleGraph.invalidateModule(articleMod);
-        }
+        const filename = path.basename(normalized);
+        const articleMod = server.moduleGraph.getModuleById(RESOLVED_ARTICLE_PREFIX + filename);
+        if (articleMod) server.moduleGraph.invalidateModule(articleMod);
 
         server.ws.send({ type: 'full-reload' });
       };

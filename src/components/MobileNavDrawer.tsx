@@ -1,3 +1,4 @@
+import author from '@/assets/author.jpg';
 import {
   forwardRef,
   useCallback,
@@ -187,7 +188,7 @@ export const MobileNavDrawer = forwardRef<MobileNavDrawerHandle, MobileNavDrawer
             <div className="drawer-header">
               <div className="drawer-brand">
                 <img
-                  src="https://avatars.githubusercontent.com/u/163746181"
+                  src={author}
                   alt=""
                   className="drawer-avatar"
                   width={40}

@@ -19,14 +19,6 @@ export interface ArticleDocument {
   body: string;
 }
 
-export interface JournalEntry {
-  id: number;
-  filename: string;
-  title: string;
-  time: string;
-  body: string;
-}
-
 export interface OpenSourceProject {
   owner: string;
   repo: string;

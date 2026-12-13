@@ -1,6 +1,4 @@
-import { useState, type CSSProperties } from 'react';
-import signatureSvg from '@/assets/me.svg';
-import { MaterialIcon } from './MaterialIcon';
+import type { CSSProperties } from 'react';
 
 interface SpecsSectionProps {
   quote?: string;
@@ -24,7 +22,6 @@ const CODE_METRICS = [
 ] as const;
 
 export function SpecsSection({ quote }: SpecsSectionProps) {
-  const [signatureKey, setSignatureKey] = useState(0);
   const lines = quote ? quote.split('\n').filter(Boolean) : DEFAULT_QUOTE_LINES;
 
   return (
@@ -36,30 +33,6 @@ export function SpecsSection({ quote }: SpecsSectionProps) {
       </header>
 
       <div className="specs-bento-grid">
-        <button
-          type="button"
-          className="bento-card col-span-12 signature-card md-card-filled interactive md-card-interactive md-state-layer"
-          onClick={() => setSignatureKey((k) => k + 1)}
-          aria-label="点击重播 Glowingstone 手写签名动画"
-        >
-          <span className="signature-wrapper">
-            <img
-              key={signatureKey}
-              src={`${signatureSvg}?replay=${signatureKey}`}
-              className="signature-svg"
-              alt="Glowingstone 手写签名"
-              width={480}
-              height={125}
-              loading="lazy"
-            />
-          </span>
-          <span className="signature-caption md-label-large">
-            <span className="caption-brand">GLOWSTONE 萤石</span>
-            <span className="caption-divider" aria-hidden="true">·</span>
-            <span className="caption-desc">JVM &amp; System Architecture Engineer</span>
-          </span>
-        </button>
-
         <div className="bento-card col-span-7 md-card-tonal quote-card">
           <h3 className="md-title-medium">随想</h3>
           <blockquote className="md-quote md-body-large">
@@ -88,29 +61,6 @@ export function SpecsSection({ quote }: SpecsSectionProps) {
                 {tag}
               </span>
             ))}
-          </div>
-        </div>
-
-        <div className="bento-card col-span-12 md-card-tonal github-card">
-          <div className="card-inner-header">
-            <h3 className="md-title-large">GitHub 贡献图</h3>
-            <a
-              href="https://github.com/glowingstone124"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="md-btn md-btn--text inline-link-btn"
-            >
-              <span>GitHub @glowingstone124</span>
-              <MaterialIcon name="open_in_new" small />
-            </a>
-          </div>
-          <div className="github-scroll-box">
-            <iframe
-              className="github-frame"
-              loading="lazy"
-              src="https://git-graph.vercel.app/embed/glowingstone124?showColorLegend=true&showWeekdayLabels=true&showMonthLabels=true&showTotalCount=true&blockMargin=6&blockRadius=4&blockSize=17&fontSize=14&weekStart=0&year=2024"
-              title="Glowingstone 的 GitHub 贡献图"
-            />
           </div>
         </div>
 

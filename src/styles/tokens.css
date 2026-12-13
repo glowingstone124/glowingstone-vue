@@ -7,7 +7,7 @@
 :root {
   color-scheme: light dark;
 
-  --md-font-sans: "Roboto Flex", "Roboto", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --md-font-sans: Inter, "Roboto Flex", "Roboto", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   --md-font-mono: "Roboto Mono", "Jetbrains", "SF Mono", Menlo, Monaco, Consolas, monospace;
 
   --md-sys-typescale-display-small-size: 36px;
@@ -39,20 +39,19 @@
 
   --md-shape-none: 0px;
   --md-shape-xs: 4px;
-  --md-shape-sm: 8px;
-  --md-shape-md: 12px;
-  --md-shape-lg: 16px;
-  --md-shape-xl: 28px;
-  --md-shape-card: 24px;
-  --md-shape-full: 9999px;
+  --md-shape-sm: 4px;
+  --md-shape-md: 4px;
+  --md-shape-lg: 4px;
+  --md-shape-xl: 4px;
+  --md-shape-card: 4px;
+  --md-shape-full: 4px;
 
-  --md-easing-emphasized: cubic-bezier(0.2, 0, 0, 1);
-  --md-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+  --md-easing-emphasized: var(--spring);
+  --md-easing-standard: var(--spring);
   --md-duration-short: 200ms;
   --md-duration-medium: 300ms;
   --md-duration-long: 500ms;
 
-  --md-rail-width: 88px;
   --md-topbar-height: 64px;
   --md-max-width: 1200px;
 
@@ -62,7 +61,6 @@
   --md-elevation-3: 0 4px 8px 3px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.14);
   --md-elevation-4: 0 6px 10px 4px rgba(0, 0, 0, 0.08), 0 2px 3px rgba(0, 0, 0, 0.14);
 
-  --md-signature-filter: brightness(0.2);
 
   /* Lavender Baseline Light (Default) */
   --md-sys-color-primary: #6750A4;
@@ -320,14 +318,13 @@ html[data-md-mode="light"] {
   }
 }
 
-/* Non-color elevation & signature filter overrides when effective scheme is dark */
+/* Non-color elevation overrides when effective scheme is dark */
 @media (prefers-color-scheme: dark) {
   :root:not([data-md-mode="light"]) {
     --md-elevation-1: 0 1px 2px rgba(0, 0, 0, 0.42), 0 1px 3px 1px rgba(0, 0, 0, 0.28);
     --md-elevation-2: 0 1px 2px rgba(0, 0, 0, 0.42), 0 2px 6px 2px rgba(0, 0, 0, 0.28);
     --md-elevation-3: 0 4px 8px 3px rgba(0, 0, 0, 0.28), 0 1px 3px rgba(0, 0, 0, 0.42);
     --md-elevation-4: 0 6px 10px 4px rgba(0, 0, 0, 0.28), 0 2px 3px rgba(0, 0, 0, 0.42);
-    --md-signature-filter: none;
   }
 }
 
@@ -336,7 +333,6 @@ html[data-md-mode="dark"] {
   --md-elevation-2: 0 1px 2px rgba(0, 0, 0, 0.42), 0 2px 6px 2px rgba(0, 0, 0, 0.28);
   --md-elevation-3: 0 4px 8px 3px rgba(0, 0, 0, 0.28), 0 1px 3px rgba(0, 0, 0, 0.42);
   --md-elevation-4: 0 6px 10px 4px rgba(0, 0, 0, 0.28), 0 2px 3px rgba(0, 0, 0, 0.42);
-  --md-signature-filter: none;
 }
 
 /* Native browser UI adaptation (accent & scrollbars) */

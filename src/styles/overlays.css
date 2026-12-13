@@ -173,20 +173,8 @@ dialog.md-lightbox-modal[open]:not([data-closing])::backdrop {
 @supports not (position-area: block-end) {
   [popover].md-palette-popover {
     position: fixed;
-    inset-block-end: 20px;
-    inset-inline-start: calc(var(--md-rail-width, 88px) + 12px);
-    inset-block-start: auto;
-    inset-inline-end: auto;
+    inset: calc(var(--md-topbar-height) + 8px) 16px auto auto;
     margin: 0;
-  }
-
-  @media screen and (max-width: 959px) {
-    [popover].md-palette-popover {
-      inset-block-start: calc(var(--md-topbar-height, 64px) + 8px);
-      inset-block-end: auto;
-      inset-inline-start: auto;
-      inset-inline-end: 16px;
-    }
   }
 }
 

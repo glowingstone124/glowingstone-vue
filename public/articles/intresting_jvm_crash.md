@@ -1,4 +1,5 @@
 ---
+date: "2025-07-15"
 title: 记一次有趣的JVM Crash
 
 abstract: linux VS zgc，你们知道吗？

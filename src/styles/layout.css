@@ -1,4 +1,4 @@
-/* App Shell, Navigation Rail, Top App Bar, Footer, and Shared UI Chrome */
+/* App Shell, Top App Bar, Footer, and Shared UI Chrome */
 
 .md-app {
   min-block-size: 100dvh;
@@ -11,7 +11,7 @@
   flex: 1;
   min-inline-size: 0;
   min-block-size: 100dvh;
-  margin-inline-start: var(--md-rail-width, 88px);
+  padding-top: var(--md-topbar-height);
   background-color: var(--md-sys-color-surface);
   display: flex;
   flex-direction: column;
@@ -25,121 +25,8 @@
   padding-block-end: 56px;
 }
 
-/* Desktop Navigation Rail (>= 960px) */
-.md-nav-rail {
-  position: fixed;
-  inset-block: 0;
-  inset-inline-start: 0;
-  inline-size: var(--md-rail-width, 88px);
-  block-size: 100dvh;
-  background-color: var(--md-sys-color-surface-container);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding-block: 16px 20px;
-  gap: 16px;
-  z-index: 1000;
-  overflow-y: auto;
-}
-
-.rail-top {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-}
-
-.rail-avatar-link {
-  display: block;
-  inline-size: 44px;
-  block-size: 44px;
-  border-radius: var(--md-shape-full);
-  overflow: hidden;
-  transition: transform var(--md-duration-short) var(--md-easing-emphasized);
-}
-
-.rail-avatar-link:hover {
-  transform: scale(1.06);
-}
-
-.rail-avatar {
-  inline-size: 100%;
-  block-size: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.rail-nav {
-  inline-size: 100%;
-  flex: 1;
-}
-
-.rail-destinations {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  inline-size: 100%;
-  flex: 1;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.rail-dest-li {
-  inline-size: 100%;
-}
-
-.rail-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  inline-size: 100%;
-  color: var(--md-sys-color-on-surface-variant);
-  text-decoration: none;
-  padding-block: 2px;
-}
-
-.rail-indicator {
-  inline-size: 56px;
-  block-size: 32px;
-  border-radius: var(--md-shape-full);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: inherit;
-  transition:
-    background-color var(--md-duration-short) var(--md-easing-emphasized),
-    color var(--md-duration-short) var(--md-easing-emphasized);
-}
-
-.rail-item[aria-current="page"] .rail-indicator {
-  background-color: var(--md-sys-color-secondary-container);
-  color: var(--md-sys-color-on-secondary-container);
-}
-
-.rail-item[aria-current="page"] .rail-label {
-  color: var(--md-sys-color-on-surface);
-  font-weight: 600;
-}
-
-.rail-label {
-  color: var(--md-sys-color-on-surface-variant);
-}
-
-.rail-bottom {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  margin-block-start: auto;
-  padding-block-start: 8px;
-}
-
-/* Mobile Top App Bar (< 960px) */
 .md-top-app-bar {
-  display: none;
+  display: flex;
   position: fixed;
   inset-block-start: 0;
   inset-inline: 0;
@@ -154,11 +41,6 @@
   transition:
     background-color var(--md-duration-short) var(--md-easing-standard),
     box-shadow var(--md-duration-short) var(--md-easing-standard);
-}
-
-.md-top-app-bar.scrolled {
-  background-color: var(--md-sys-color-surface-container);
-  box-shadow: var(--md-elevation-2);
 }
 
 .topbar-leading {
@@ -426,16 +308,6 @@
 }
 
 @media screen and (max-width: 959px) {
-  .md-nav-rail {
-    display: none;
-  }
-  .md-top-app-bar {
-    display: flex;
-  }
-  .md-content-shell {
-    margin-inline-start: 0;
-    padding-block-start: var(--md-topbar-height, 64px);
-  }
   .main-frame {
     padding-block: 16px 40px;
   }
@@ -459,7 +331,7 @@
 }
 
 @media (forced-colors: active) {
-  .rail-item[aria-current="page"] .rail-indicator,
+  .site-nav [aria-current="page"],
   .drawer-item[aria-current="page"] {
     outline: 2px solid Highlight;
   }

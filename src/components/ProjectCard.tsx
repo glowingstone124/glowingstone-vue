@@ -23,49 +23,20 @@ export function ProjectCard({ project, headingLevel = 'h3' }: ProjectCardProps) 
   const HeadingTag = headingLevel;
 
   return (
-    <article className="project-card md-card-tonal interactive md-card-interactive md-state-layer">
-      <div className="project-top">
-        <div className="repo-identity">
-          <MaterialIcon name="folder_code" className="repo-icon" />
-          <div className="repo-title-wrap">
-            <span className="repo-owner md-body-small">{project.owner} /</span>
-            <HeadingTag className="repo-name md-title-large">{project.repo}</HeadingTag>
-          </div>
-        </div>
-
-        <div className="badge-cluster">
-          {project.archived ? <span className="md-assist-chip">已归档</span> : null}
-          <span
-            className={`md-assist-chip role-chip ${
-              project.role === 'Founder' ? 'primary' : 'tertiary'
-            }`}
-          >
-            <MaterialIcon
-              name={project.role === 'Founder' ? 'flag' : 'handshake'}
-              small
-              filled
-            />
-            <span>
-              {project.roleLabel} · {project.role}
-            </span>
-          </span>
-        </div>
+    <article className="project-card">
+      <div className="card-meta">
+        <span>{project.owner}</span>
+        <span>{project.roleLabel}</span>
+        {project.archived && <span>已归档</span>}
       </div>
-
-      <p className="project-desc md-body-medium">{project.descriptionZh}</p>
-      {project.description ? (
-        <p className="project-desc-en md-body-small">{project.description}</p>
-      ) : null}
-
-      {project.tags.length > 0 ? (
-        <div className="project-tags">
-          {project.tags.map((tag) => (
-            <span key={tag} className="project-tag md-label-small">
-              {tag}
-            </span>
-          ))}
-        </div>
-      ) : null}
+      <HeadingTag className="card-title">
+        <a href={project.url} target="_blank" rel="noreferrer">
+          {project.repo}
+        </a>
+      </HeadingTag>
+      <p className="card-abstract">{project.descriptionZh || project.description}</p>
+      {project.description && project.descriptionZh && <p className="project-translation">{project.description}</p>}
+      <div className="project-tags">{project.tags.join(' · ')}</div>
 
       <div className="project-bottom">
         <div className="project-meta md-label-medium">
@@ -85,31 +56,11 @@ export function ProjectCard({ project, headingLevel = 'h3' }: ProjectCardProps) 
           </span>
         </div>
 
-        <div className="project-actions">
-          {project.homepage ? (
-            <a
-              href={project.homepage}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="md-btn md-btn--text project-btn"
-            >
-              <MaterialIcon
-                name={project.homepageLabel === '文档' ? 'menu_book' : 'public'}
-                small
-              />
-              {project.homepageLabel ?? '访问'}
-            </a>
-          ) : null}
-          <a
-            href={project.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="md-btn md-btn--filled project-btn"
-          >
-            <MaterialIcon name="open_in_new" small />
-            GitHub
+        {project.homepage && (
+          <a href={project.homepage} target="_blank" rel="noreferrer" className="project-btn">
+            {project.homepageLabel ?? '访问'} ↗
           </a>
-        </div>
+        )}
       </div>
     </article>
   );

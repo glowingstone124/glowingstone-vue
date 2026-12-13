@@ -149,7 +149,7 @@ export function ArticlePage() {
             <header className="article-header">
               <div className="header-meta-row">
                 <span className="md-assist-chip primary">{currentDoc?.meta.category ?? '技术'}</span>
-                <span className="md-assist-chip">{currentDoc?.meta.date ?? '2026年10月'}</span>
+                {currentDoc?.meta.date && <time className="md-assist-chip">{currentDoc.meta.date}</time>}
                 {currentDoc?.meta.aiGenerated ? (
                   <span className="md-assist-chip tertiary">AI 辅助内容</span>
                 ) : null}
@@ -167,7 +167,7 @@ export function ArticlePage() {
               <div className="article-stats-bar md-body-small">
                 <div className="stats-left">
                   <span className="author-label">
-                    作者: <strong>Glowingstone</strong>
+                    作者 <strong>发光石头</strong>
                   </span>
                   <span className="meta-dot" aria-hidden="true">·</span>
                   <span>{currentDoc?.meta.wordCount ?? 0} 字</span>

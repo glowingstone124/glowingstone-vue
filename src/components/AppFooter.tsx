@@ -33,7 +33,7 @@ export function AppFooter() {
                 <TransitionLink to="/gallery">画廊</TransitionLink>
               </li>
               <li>
-                <TransitionLink to="/about">关于萤石</TransitionLink>
+                <TransitionLink to="/about">关于发光石头</TransitionLink>
               </li>
               <li>
                 <TransitionLink to="/announcement">特别声明</TransitionLink>
@@ -89,7 +89,7 @@ export function AppFooter() {
 
         <div className="footer-bottom md-body-small">
           <div className="copyright-line">
-            Copyright &copy; 2026 glowingstone. React 19 + Material Design 3.
+            Copyright &copy; 2026 发光石头 · Glowingstone
           </div>
           <div className="legal-links">
             <TransitionLink to="/about">关于</TransitionLink>

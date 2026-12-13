@@ -1,9 +1,8 @@
 /// <reference types="vite/client" />
 
 declare module 'virtual:blog-manifest' {
-  import type { ArticleMeta, JournalEntry } from '@/types/blog';
+  import type { ArticleMeta } from '@/types/blog';
   export const articlesMeta: ArticleMeta[];
-  export const journals: JournalEntry[];
 }
 
 declare module 'virtual:blog-articles' {

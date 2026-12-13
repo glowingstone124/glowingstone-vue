@@ -3,3 +3,17 @@
   src: url(./fonts/JetBrains.ttf);
   font-display: swap;
 }
+
+@font-face {
+  font-family: Inter;
+  font-weight: 100 900;
+  src: url(./fonts/Inter.ttf);
+  font-display: swap;
+}
+
+/* Material Symbols Rounded subset for the icons in use. */
+@font-face {
+  font-family: 'Material Symbols Rounded';
+  src: url(./fonts/MaterialSymbols.ttf);
+  font-display: block;
+}

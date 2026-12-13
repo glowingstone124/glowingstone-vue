@@ -20,7 +20,7 @@ function readPaletteStorage(): ThemePaletteId {
   } catch {
     // ignore storage errors
   }
-  return 'lavender';
+  return 'sage';
 }
 
 function readModeStorage(): ThemeMode {

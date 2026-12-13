@@ -128,44 +128,12 @@ p {
 .md-label-medium { font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.5px; }
 .md-label-small { font-size: 11px; line-height: 16px; font-weight: 500; letter-spacing: 0.5px; }
 
-/* State Layer & Ripple */
+/* Interactive surfaces */
 .md-state-layer {
   position: relative;
   overflow: hidden;
 }
 
-.md-state-layer::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-color: currentColor;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--md-duration-short) var(--md-easing-standard);
-}
-
-.md-state-layer:hover::after { opacity: 0.08; }
-.md-state-layer:active::after,
-.md-state-layer:focus-visible::after { opacity: 0.12; }
-
-.md-ripple-wave {
-  position: absolute;
-  border-radius: 50%;
-  background-color: currentColor;
-  opacity: 0.2;
-  transform: scale(0);
-  pointer-events: none;
-  animation: md-ripple-expand 520ms var(--md-easing-emphasized) forwards;
-}
-
-@keyframes md-ripple-expand {
-  to {
-    transform: scale(1);
-    opacity: 0;
-  }
-}
-
-/* M3 Cards */
 .md-card-tonal {
   position: relative;
   overflow: hidden;

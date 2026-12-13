@@ -54,13 +54,29 @@ describe('Blog pages integration', () => {
     vi.unstubAllGlobals();
   });
 
-  it('renders HomePage with articles, featured projects, specs, journals, and visit count', async () => {
+  it('renders HomePage with articles, featured projects, specs, and visit count', async () => {
     renderWithRouter('/');
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Glowingstone' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: /发光石头/ })).toBeInTheDocument();
+    const signature = screen.getByRole('button', { name: /重播 Glowingstone/ });
+    fireEvent.click(signature);
+    expect(within(signature).getByRole('img').getAttribute('src')).toContain('replay=1');
+    const calendar = screen.getByRole('region', { name: 'GitHub 贡献' });
+    const days = calendar.querySelectorAll('.year [data-level]');
+    expect(days).toHaveLength(365);
+    fireEvent.pointerEnter(days[0]);
+    expect(within(calendar).getByText(/2025-12-14/)).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: '最新文章' })).toBeInTheDocument();
+    const latest = screen.getByRole('region', { name: '最新文章' });
+    const preview = within(latest).getByRole('complementary', { name: '新文预告' });
+    expect(preview).toHaveTextContent('《以新视角看待图形学》尚未发布');
+    expect(within(preview).queryByRole('link')).toBeNull();
+    const cards = within(latest).getAllByRole('article');
+    const dates = cards.map(card => card.querySelector('time')?.textContent);
+    expect(dates).toEqual([...dates].sort().reverse());
+    expect(within(latest).getByText('记一次有趣的JVM Crash').closest('article')).toHaveTextContent('2025-07-15');
     expect(screen.getByRole('heading', { name: '开源项目' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: '小记与便签' })).toBeInTheDocument();
+    expect(screen.queryByText('小记与便签')).not.toBeInTheDocument();
     expect(await screen.findByText(/累计浏览人次: 1337/)).toBeInTheDocument();
   });
 
@@ -90,6 +106,7 @@ describe('Blog pages integration', () => {
     await waitFor(() => {
       expect(document.querySelectorAll('.katex').length).toBeGreaterThan(0);
     });
+    expect(screen.getByText('2024-10-13')).toBeInTheDocument();
     expect(screen.getByText('文章目录 (6)')).toBeInTheDocument();
     expect(await screen.findByText(/累计浏览人次: 1337/)).toBeInTheDocument();
   });
@@ -145,8 +162,10 @@ describe('Blog pages integration', () => {
 
   it('renders AboutPage, AnnouncementPage, MobilePage, and NotFoundPage', async () => {
     const first = renderWithRouter('/about');
-    expect(await screen.findByRole('heading', { level: 1, name: '关于萤石' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: '关于发光石头' })).toBeInTheDocument();
     expect(screen.getByText('React 19 + TypeScript + Vite')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '切换到下一张音乐收藏' }));
+    expect(screen.getByText('Animals')).toBeInTheDocument();
     expect(await screen.findByText(/累计浏览人次: 1337/)).toBeInTheDocument();
     first.unmount();
 
@@ -155,7 +174,7 @@ describe('Blog pages integration', () => {
     second.unmount();
 
     const third = renderWithRouter('/mobile');
-    expect(await screen.findByRole('heading', { level: 1, name: 'Glowstone 萤石' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Glowingstone 发光石头' })).toBeInTheDocument();
     expect(await screen.findByText(/累计浏览人次: 1337/)).toBeInTheDocument();
     third.unmount();
 

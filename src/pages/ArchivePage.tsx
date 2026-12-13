@@ -1,3 +1,4 @@
+import { ArticlePreview } from '@/components/ArticlePreview';
 import { useEffect, useId, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { articlesMeta } from 'virtual:blog-manifest';
@@ -116,7 +117,6 @@ export function ArchivePage() {
                     aria-pressed={selected}
                     onClick={() => updateUrlParams(searchQuery, cat)}
                   >
-                    {selected ? <MaterialIcon name="check" small /> : null}
                     <span>{cat}</span>
                     <span className="cat-count">{getCategoryCount(cat)}</span>
                   </button>
@@ -131,7 +131,7 @@ export function ArchivePage() {
                 aria-pressed={sortMode === 'default'}
                 onClick={() => setSortMode('default')}
               >
-                默认
+                最新发布
               </button>
               <button
                 type="button"
@@ -153,6 +153,7 @@ export function ArchivePage() {
           </div>
         </div>
 
+        {!searchQuery && selectedCategory === '全部' && sortMode === 'default' && <ArticlePreview />}
         {filteredArticles.length > 0 ? (
           <div className="articles-grid">
             {filteredArticles.map((article) => (

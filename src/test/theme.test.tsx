@@ -41,7 +41,7 @@ describe('MaterialThemeProvider', () => {
       </MaterialThemeProvider>,
     );
 
-    expect(screen.getByTestId('palette')).toHaveTextContent('lavender');
+    expect(screen.getByTestId('palette')).toHaveTextContent('sage');
     expect(screen.getByTestId('mode')).toHaveTextContent('system');
     expect(localStorage.getItem('glowingstone_md_mode')).toBeNull();
 
