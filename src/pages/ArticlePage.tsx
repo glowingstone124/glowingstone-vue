@@ -118,7 +118,7 @@ export function ArticlePage() {
   };
 
   return (
-    <div className="md-article-page">
+    <div className={`md-article-page${currentDoc?.meta.readingFont === 'serif' ? ' md-article-page--serif' : ''}`}>
       {/* Decorative Reading Progress Bar driven by CSS Scroll Timeline (with JS fallback) */}
       <div className="reading-progress-track" aria-hidden="true">
         <div ref={progressBarRef} className="reading-progress-bar" />
@@ -167,7 +167,7 @@ export function ArticlePage() {
               <div className="article-stats-bar md-body-small">
                 <div className="stats-left">
                   <span className="author-label">
-                    作者 <strong>发光石头</strong>
+                    作者 <strong>{currentDoc?.meta.author ?? '发光石头'}</strong>
                   </span>
                   <span className="meta-dot" aria-hidden="true">·</span>
                   <span>{currentDoc?.meta.wordCount ?? 0} 字</span>

@@ -455,6 +455,11 @@
   color: var(--md-sys-color-on-surface);
 }
 
+.md-article-page--serif .article-main-title,
+.md-article-page--serif .md-markdown {
+  font-family: "Songti SC", STSong, "Noto Serif CJK SC", "Noto Serif SC", "Source Han Serif SC", SimSun, serif;
+}
+
 .md-markdown p {
   margin: 0 0 20px;
   color: var(--md-sys-color-on-surface);

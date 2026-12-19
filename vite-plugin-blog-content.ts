@@ -15,12 +15,14 @@ const RESOLVED_ARTICLE_PREFIX = '\0' + VIRTUAL_ARTICLE_PREFIX;
 interface RawArticleMeta {
   id: string;
   title: string;
+  author: string;
   abstract: string;
   imagePath: string;
   hasCustomCover: boolean;
   categoryCode: number;
   category: '技术' | '闲聊' | '时事' | '文章/小说';
   aiGenerated: boolean;
+  readingFont: 'default' | 'serif';
   date: string;
   wordCount: number;
   readingMinutes: number;
@@ -96,6 +98,7 @@ function readAllArticles(rootDir: string): Array<{ meta: RawArticleMeta; body: s
     const meta: RawArticleMeta = {
       id: entry.name,
       title: typeof data.title === 'string' && data.title.trim() ? data.title.trim() : entry.name,
+      author: typeof data.author === 'string' && data.author.trim() ? data.author.trim() : '发光石头',
       abstract: typeof data.abstract === 'string' && data.abstract.trim()
         ? data.abstract.trim()
         : '探索深度思考与系统设计架构。',
@@ -104,6 +107,7 @@ function readAllArticles(rootDir: string): Array<{ meta: RawArticleMeta; body: s
       categoryCode: code,
       category: label,
       aiGenerated: Boolean(data.ai_generated),
+      readingFont: data.reading_font === 'serif' ? 'serif' : 'default',
       date: articleDate(data.date),
       wordCount,
       readingMinutes: Math.max(1, Math.ceil(wordCount / 400)),

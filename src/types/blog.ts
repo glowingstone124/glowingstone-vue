@@ -3,12 +3,14 @@ export type ArticleCategory = '技术' | '闲聊' | '时事' | '文章/小说';
 export interface ArticleMeta {
   id: string;
   title: string;
+  author: string;
   abstract: string;
   imagePath: string;
   hasCustomCover: boolean;
   categoryCode: number;
   category: ArticleCategory;
   aiGenerated: boolean;
+  readingFont: 'default' | 'serif';
   date: string;
   wordCount: number;
   readingMinutes: number;

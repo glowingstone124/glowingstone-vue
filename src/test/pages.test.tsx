@@ -103,12 +103,35 @@ describe('Blog pages integration', () => {
     renderWithRouter('/article/blogging-evolution.md');
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Blog进化' })).toBeInTheDocument();
+    expect(document.querySelector('.md-article-page')).not.toHaveClass('md-article-page--serif');
+    expect(screen.getByText('发光石头', { selector: '.author-label strong' })).toBeInTheDocument();
     await waitFor(() => {
       expect(document.querySelectorAll('.katex').length).toBeGreaterThan(0);
     });
     expect(screen.getByText('2024-10-13')).toBeInTheDocument();
     expect(screen.getByText('文章目录 (6)')).toBeInTheDocument();
     expect(await screen.findByText(/累计浏览人次: 1337/)).toBeInTheDocument();
+  });
+
+  it('lists the novel in its category without attributing an unsigned work', async () => {
+    renderWithRouter('/archive?category=文章%2F小说');
+
+    const link = screen.getByRole('link', { name: '人类事务部' });
+    expect(link).toHaveAttribute('href', '/article/human-affairs.md');
+    expect(link.closest('article')).toHaveTextContent('短篇科幻小说');
+    expect(link.closest('article')).toHaveTextContent('未署名');
+  });
+
+  it('renders the complete novel with chapter navigation and no PDF download', async () => {
+    renderWithRouter('/article/human-affairs.md');
+
+    expect(await screen.findByRole('heading', { level: 1, name: '人类事务部' })).toBeInTheDocument();
+    expect(document.querySelector('.md-article-page')).toHaveClass('md-article-page--serif');
+    expect(screen.getByText('未署名', { selector: '.author-label strong' })).toBeInTheDocument();
+    expect(screen.getByText('文章目录 (10)')).toBeInTheDocument();
+    expect(screen.getByText('二〇六一年春天，亚历山大·帕克斯收到了一封来自公司的解雇通知。')).toBeInTheDocument();
+    expect(screen.getByText('也没有任何系统因此受到影响。')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /PDF/ })).not.toBeInTheDocument();
   });
 
   it('extracts multi-level TOC and copyable code blocks on long articles', async () => {

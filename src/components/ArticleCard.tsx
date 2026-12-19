@@ -32,8 +32,8 @@ export function ArticleCard({ article, headingLevel: Heading = 'h3' }: ArticleCa
       </Heading>
       <p className="card-abstract">{article.abstract}</p>
       <footer className="byline">
-        <img src={author} width="22" height="22" alt="" />
-        发光石头
+        {article.author === '发光石头' && <img src={author} width="22" height="22" alt="" />}
+        {article.author}
       </footer>
     </article>
   );
