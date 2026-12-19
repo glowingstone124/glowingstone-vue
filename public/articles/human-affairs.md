@@ -1,7 +1,7 @@
 ---
 date: "2026-12-19"
 title: 人类事务部
-author: 未署名
+author: 发光石头
 abstract: 短篇科幻小说
 picture: none
 category: 3

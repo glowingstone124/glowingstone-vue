@@ -113,13 +113,14 @@ describe('Blog pages integration', () => {
     expect(await screen.findByText(/累计浏览人次: 1337/)).toBeInTheDocument();
   });
 
-  it('lists the novel in its category without attributing an unsigned work', async () => {
+  it('lists the novel in its category with the author byline', async () => {
     renderWithRouter('/archive?category=文章%2F小说');
 
     const link = screen.getByRole('link', { name: '人类事务部' });
     expect(link).toHaveAttribute('href', '/article/human-affairs.md');
     expect(link.closest('article')).toHaveTextContent('短篇科幻小说');
-    expect(link.closest('article')).toHaveTextContent('未署名');
+    expect(link.closest('article')).toHaveTextContent('发光石头');
+    expect(link.closest('article')?.querySelector('.byline img')).toBeInTheDocument();
   });
 
   it('renders the complete novel with chapter navigation and no PDF download', async () => {
@@ -127,7 +128,7 @@ describe('Blog pages integration', () => {
 
     expect(await screen.findByRole('heading', { level: 1, name: '人类事务部' })).toBeInTheDocument();
     expect(document.querySelector('.md-article-page')).toHaveClass('md-article-page--serif');
-    expect(screen.getByText('未署名', { selector: '.author-label strong' })).toBeInTheDocument();
+    expect(screen.getByText('发光石头', { selector: '.author-label strong' })).toBeInTheDocument();
     expect(screen.getByText('文章目录 (10)')).toBeInTheDocument();
     expect(screen.getByText('二〇六一年春天，亚历山大·帕克斯收到了一封来自公司的解雇通知。')).toBeInTheDocument();
     expect(screen.getByText('也没有任何系统因此受到影响。')).toBeInTheDocument();
